@@ -148,13 +148,18 @@ def discover_resources(package):
 
 def sync_data(force=False):
     config.SYNC_DIR.mkdir(parents=True, exist_ok=True)
-    with (config.SYNC_DIR / "sync.lock").open("w") as lock:
+    with (config.SYNC_DIR / "sync.lock").open("a+") as lock:
         if fcntl is not None:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 return {"status": "em_andamento"}
         else:
+            lock.seek(0, 2)
+            if lock.tell() == 0:
+                lock.write("0")
+                lock.flush()
+            lock.seek(0)
             try:
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError:
