@@ -733,6 +733,15 @@
   min-width: 120px;
 }
 
+.mapa-alternar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+}
+
 .legenda-titulo {
   font-weight: 600;
   margin-bottom: 6px;
