@@ -40,6 +40,7 @@ export default function MapaRecife({ onBairroClick }) {
   const [geojson, setGeojson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [riscoDistritos, setRiscoDistritos] = useState({});
+  const [camada, setCamada] = useState("bairros");
 
   useEffect(() => {
     if (!referenciaCod || !alvoCod) return;
@@ -93,6 +94,20 @@ export default function MapaRecife({ onBairroClick }) {
 
   return (
     <div className="mapa-container">
+      <div className="mapa-alternar">
+        <button
+          className={camada === "bairros" ? "btn btn--primary" : "btn btn--secondary"}
+          onClick={() => setCamada("bairros")}
+        >
+          Bairros
+        </button>
+        <button
+          className={camada === "distritos" ? "btn btn--primary" : "btn btn--secondary"}
+          onClick={() => setCamada("distritos")}
+        >
+          Distritos
+        </button>
+      </div>
       <MapContainer
         center={[-8.05, -34.9]}
         zoom={12}
@@ -103,6 +118,7 @@ export default function MapaRecife({ onBairroClick }) {
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        {camada === "bairros" && (
         <GeoJSON
           key={`${referenciaCod}-${alvoCod}-${coletadoEm}`}
           data={geojson}
@@ -121,28 +137,33 @@ export default function MapaRecife({ onBairroClick }) {
               if (onBairroClick) onBairroClick(nome);
             });
           }}
-        />
+        />         
+        )}
         <GeoJSON
           data={distritos}
-          key={JSON.stringify(riscoDistritos)}
+          key={`${camada}-${JSON.stringify(riscoDistritos)}`}
           style={(feature) => ({
             color: "#1e3a5f",
             weight: 3,
             fillColor: COR_NIVEL[riscoDistritos[feature.properties.cdistscodi]] || "#9ca3af",
-            fillOpacity: 0.5,
+            fillOpacity: camada === "distritos" ? 0.7 : 0,
           })}
           interactive={false}
           onEachFeature={(feature, layer) => {
-            const numero = feature.properties.cdistscodi;
-            layer.bindTooltip(`DS ${ROMANOS[numero]}`, {
-              permanent: true,
-              direction: "center",
-            });
+            if (camada === "distritos") {
+              const numero = feature.properties.cdistscodi;
+              layer.bindTooltip(`DS ${ROMANOS[numero]}`, {
+                permanent: true,
+                direction: "center",
+              });
+            }
           }}
         />
       </MapContainer>
       <div className="mapa-legenda">
-        <div className="legenda-titulo">Prioridade dos Bairros</div>
+        <div className="legenda-titulo">
+          {camada === "bairros" ? "Prioridade dos Bairros" : "Risco dos Distritos"}
+        </div>
         <div className="legenda-item">
           <span className="legenda-cor" style={{ background: "#ef4444" }} />
           <span>Crítico (≥85)</span>
