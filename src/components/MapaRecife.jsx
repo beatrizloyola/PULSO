@@ -41,6 +41,7 @@ export default function MapaRecife({ onBairroClick }) {
   const [loading, setLoading] = useState(true);
   const [riscoDistritos, setRiscoDistritos] = useState({});
   const [camada, setCamada] = useState("bairros");
+  const [dsSelecionado, setDsSelecionado] = useState(null);
 
   useEffect(() => {
     if (!referenciaCod || !alvoCod) return;
@@ -148,7 +149,7 @@ export default function MapaRecife({ onBairroClick }) {
             fillColor: COR_NIVEL[riscoDistritos[feature.properties.cdistscodi]] || "#9ca3af",
             fillOpacity: camada === "distritos" ? 0.7 : 0,
           })}
-          interactive={false}
+          interactive={camada === "distritos"}
           onEachFeature={(feature, layer) => {
             if (camada === "distritos") {
               const numero = feature.properties.cdistscodi;
@@ -156,9 +157,25 @@ export default function MapaRecife({ onBairroClick }) {
                 permanent: true,
                 direction: "center",
               });
+              layer.on("click", () => setDsSelecionado(numero));
             }
           }}
         />
+
+        {camada === "distritos" && dsSelecionado && (
+          <GeoJSON
+            key={`selecionado-${dsSelecionado}`}
+            data={geojson}
+            filter={(feature) => feature.properties.CDISTSANTPSAD === dsSelecionado}
+            style={styleFeature}
+            onEachFeature={(feature, layer) => {
+              layer.bindTooltip(
+                `<strong>${feature.properties.bairro}</strong><br/>Score: ${feature.properties.score}/100`,
+                { sticky: true }
+              );
+            }}
+          />
+        )}
       </MapContainer>
       <div className="mapa-legenda">
         <div className="legenda-titulo">
