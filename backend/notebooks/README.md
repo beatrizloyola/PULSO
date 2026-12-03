@@ -64,6 +64,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `sp2_glm_contagem.ipynb` | GLM Poisson vs binomial negativa + offset | comparação de modelos, IRR, validação temporal |
 | `sp4_moran_lisa.ipynb` | Moran global + LISA (2024) | mapa LISA, GeoJSON classificado, diagrama de Moran |
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
+| `../scripts/gerar_qualidade.py` | US15: relatório de qualidade por fonte/DS/ano | `us15_qualidade.csv`, `us15_resumo_fonte.csv`, heatmaps e `us15_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -75,6 +76,23 @@ jupyter nbconvert --to notebook --execute --inplace \
 
 Figuras, tabelas e GeoJSON vão para `notebooks/saidas/`. Os resumos de 1 página
 ficam em [`docs/spikes/`](../../docs/spikes/).
+
+## US15 — qualidade de dados
+
+O script `scripts/gerar_qualidade.py` audita faltantes e outliers (IQR 1,5) por
+fonte × variável × DS × ano, lendo as fontes versionadas (SINAN, chuva,
+temperatura, IDH, população proxy e território):
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_qualidade.py
+```
+
+Regras centrais: chuva ausente é falha de cobertura (não zero); caso ausente no
+SINAN é zero (não faltante); população usa o proxy 2010, nunca o placeholder.
+Resumo e limitações em
+[`docs/spikes/US15-qualidade-dados.md`](../../docs/spikes/US15-qualidade-dados.md).
 
 ## US20 — hotspots por temporada
 
