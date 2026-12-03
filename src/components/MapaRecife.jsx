@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { usePulso } from "../context/PulsoContext";
 import distritos from "../mocks/distritos.json";
+const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -90,7 +91,7 @@ export default function MapaRecife({ onBairroClick }) {
             const classificacao = props.classificacao || "Desconhecido";
             const ds = props.ds || "";
             layer.bindTooltip(
-              `<strong>${nome}</strong><br/>DS ${ds} — Score: ${score}/100<br/>${classificacao}`,
+                            `<strong>${nome}</strong><br/>DS ${ROMANOS[ds]} — Score: ${score}/100<br/>${classificacao}`,
               { direction: "top", sticky: true }
             );
             layer.on("click", () => {
@@ -101,6 +102,14 @@ export default function MapaRecife({ onBairroClick }) {
         <GeoJSON
           data={distritos}
           style={{ color: "#1e3a5f", weight: 3, fillOpacity: 0 }}
+          interactive={false}
+          onEachFeature={(feature, layer) => {
+            const numero = feature.properties.cdistscodi;
+            layer.bindTooltip(`DS ${ROMANOS[numero]}`, {
+              permanent: true,
+              direction: "center",
+            });
+          }}
         />
       </MapContainer>
       <div className="mapa-legenda">
