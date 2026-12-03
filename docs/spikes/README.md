@@ -6,6 +6,7 @@ notebook/script executável e para as saídas em `backend/notebooks/saidas/`.
 
 | Spike/História | Tema | Sprint | Status | Resumo |
 |---|---|---|---|---|
+| **SP-1** | Séries temporais, sazonalidade e CCF chuva × casos | S0 | ✅ concluído | [SP-1-series-temporais.md](SP-1-series-temporais.md) |
 | **SP-2** | Modelos de contagem: Poisson vs binomial negativa, offset | S0 | ✅ concluído | [SP-2-modelos-contagem.md](SP-2-modelos-contagem.md) |
 | **SP-4** | Estatística espacial: Moran global e LISA | S1 | ✅ concluído | [SP-4-estatistica-espacial.md](SP-4-estatistica-espacial.md) |
 | **SP-5** | Clusterização e escolha de k | S1 | ✅ concluído | [SP-5-clusterizacao-k.md](SP-5-clusterizacao-k.md) |
