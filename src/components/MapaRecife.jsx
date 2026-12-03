@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { usePulso } from "../context/PulsoContext";
+import distritos from "../mocks/distritos.json";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
@@ -96,6 +97,10 @@ export default function MapaRecife({ onBairroClick }) {
               if (onBairroClick) onBairroClick(nome);
             });
           }}
+        />
+        <GeoJSON
+          data={distritos}
+          style={{ color: "#1e3a5f", weight: 3, fillOpacity: 0 }}
         />
       </MapContainer>
       <div className="mapa-legenda">
