@@ -14,6 +14,13 @@ function getColor(score) {
   return "#22c55e"; // Baixo - verde
 }
 
+const COR_NIVEL = {
+  critico: "#ef4444",
+  alto: "#f97316",
+  moderado: "#eab308",
+  baixo: "#22c55e",
+};
+
 function styleFeature(feature) {
   const score = feature?.properties?.score ?? 0;
   return {
@@ -32,6 +39,7 @@ export default function MapaRecife({ onBairroClick }) {
   const coletadoEm = dadosStatus?.coletado_em;
   const [geojson, setGeojson] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [riscoDistritos, setRiscoDistritos] = useState({});
 
   useEffect(() => {
     if (!referenciaCod || !alvoCod) return;
@@ -59,6 +67,21 @@ export default function MapaRecife({ onBairroClick }) {
       });
     return () => { cancelled = true; };
   }, [referenciaCod, alvoCod, contextoPrevisao.horizonte, coletadoEm]);
+
+    useEffect(() => {
+    if (!referenciaCod) return;
+    const semanaId = `${Math.floor(referenciaCod / 100)}-W${String(referenciaCod % 100).padStart(2, "0")}`;
+    fetch(`${API_BASE}/risco/distritos?semana_id=${semanaId}&horizonte=${contextoPrevisao.horizonte}`)
+      .then((r) => r.json())
+      .then((data) => {
+        const porDs = {};
+        for (const d of data.distritos) {
+          porDs[d.ds] = d.nivel_risco;
+        }
+        setRiscoDistritos(porDs);
+      })
+      .catch((err) => console.error("[MapaRecife] Erro ao carregar risco dos distritos:", err));
+  }, [referenciaCod, contextoPrevisao.horizonte]);
 
   if (loading) {
     return <div className="mapa-loading">Carregando mapa...</div>;
@@ -101,7 +124,13 @@ export default function MapaRecife({ onBairroClick }) {
         />
         <GeoJSON
           data={distritos}
-          style={{ color: "#1e3a5f", weight: 3, fillOpacity: 0 }}
+          key={JSON.stringify(riscoDistritos)}
+          style={(feature) => ({
+            color: "#1e3a5f",
+            weight: 3,
+            fillColor: COR_NIVEL[riscoDistritos[feature.properties.cdistscodi]] || "#9ca3af",
+            fillOpacity: 0.5,
+          })}
           interactive={false}
           onEachFeature={(feature, layer) => {
             const numero = feature.properties.cdistscodi;
