@@ -48,6 +48,7 @@ export function PulsoProvider({ children }) {
         if (cancelled) return;
         // Mapeia resposta da API para formato que as telas esperam
         const mapped = (data.todos || []).map((t) => ({
+          id: t.bairro_id,
           nome: t.bairro_nome,
           ds: t.ds,
           rpa: t.rpa,
