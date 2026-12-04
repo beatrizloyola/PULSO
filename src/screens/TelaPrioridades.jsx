@@ -2,7 +2,9 @@ import { useState } from "react";
 import { usePulso } from "../context/PulsoContext";
 import BadgeClassificacao from "../components/BadgeClassificacao";
 import RankingDistritos from "../components/RankingDistritos";
+import PainelDistrito from "../components/PainelDistrito";
 import { formatSemana, ROMANOS } from "../config";
+import { LISA, perfilDoBairro, temporadaDaSemana } from "../services/perfis";
 
 function getTendenciaTexto(tendencia) {
   if (tendencia >= 70) return { texto: "Subindo", classe: "fila-tabela__tendencia--subindo" };
@@ -14,6 +16,7 @@ export default function TelaPrioridades() {
   const { territoriosOrdenados, capacidadeEquipes, irPara, contextoPrevisao } = usePulso();
 
   const semanaAlvo = formatSemana(contextoPrevisao.alvoCod);
+  const temporada = temporadaDaSemana(contextoPrevisao.referenciaCod);
 
   const [dsFiltro, setDsFiltro] = useState(null);
 
@@ -97,6 +100,14 @@ export default function TelaPrioridades() {
 
       <RankingDistritos selecionado={dsFiltro} onSelecionar={setDsFiltro} />
 
+      {dsFiltro && (
+        <PainelDistrito
+          ds={dsFiltro}
+          bairros={linhasFila.map(({ territorio }) => territorio)}
+          temporada={temporada}
+        />
+      )}
+
       {/* Tabela de acompanhamento */}
       <div>
         <h2 className="tela__titulo fila__titulo">
@@ -117,11 +128,14 @@ export default function TelaPrioridades() {
                 <th>Índice</th>
                 <th>Nível</th>
                 <th>Tendência</th>
+                {dsFiltro && <th>Hotspot ({temporada})</th>}
+                {dsFiltro && <th>Perfil</th>}
               </tr>
             </thead>
             <tbody>
               {linhasFila.map(({ territorio, posicao }) => {
                 const tendencia = getTendenciaTexto(territorio.tendenciaEpidemiologica);
+                const perfil = dsFiltro ? perfilDoBairro(territorio.id, temporada) : null;
                 return (
                   <tr
                     key={territorio.nome}
@@ -136,6 +150,16 @@ export default function TelaPrioridades() {
                       <BadgeClassificacao classificacao={territorio.classificacao} />
                     </td>
                     <td className={tendencia.classe}>{tendencia.texto}</td>
+                    {perfil && (
+                      <td title={perfil.lisa ? LISA[perfil.lisa].dica : "Sem padrão espacial significativo"}>
+                        {perfil.lisa ? <BadgeClassificacao classificacao={LISA[perfil.lisa]} /> : "—"}
+                      </td>
+                    )}
+                    {perfil && (
+                      <td title={perfil.perfilNome || undefined}>
+                        {perfil.perfil ? `Perfil ${perfil.perfil}` : "—"}
+                      </td>
+                    )}
                   </tr>
                 );
               })}
