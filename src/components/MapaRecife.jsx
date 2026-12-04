@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { usePulso } from "../context/PulsoContext";
 import distritos from "../mocks/distritos.json";
-const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+import { ROMANOS } from "../config";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
