@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { usePulso } from "../context/PulsoContext";
 import BadgeClassificacao from "../components/BadgeClassificacao";
-import { formatSemana } from "../config";
+import RankingDistritos from "../components/RankingDistritos";
+import { formatSemana, ROMANOS } from "../config";
 
 function getTendenciaTexto(tendencia) {
   if (tendencia >= 70) return { texto: "Subindo", classe: "fila-tabela__tendencia--subindo" };
@@ -13,8 +15,17 @@ export default function TelaPrioridades() {
 
   const semanaAlvo = formatSemana(contextoPrevisao.alvoCod);
 
+  const [dsFiltro, setDsFiltro] = useState(null);
+
   const top3 = territoriosOrdenados.slice(0, 3);
-  const restante = territoriosOrdenados.slice(3);
+
+  // Sem filtro: a fila mostra do 4º bairro em diante.
+  // Com um distrito escolhido: mostra todos os bairros dele, mantendo a posição geral.
+  const linhasFila = territoriosOrdenados
+    .map((territorio, i) => ({ territorio, posicao: i + 1 }))
+    .filter(({ territorio, posicao }) =>
+      dsFiltro ? String(territorio.ds) === dsFiltro : posicao > 3
+    );
 
   return (
     <div className="tela">
@@ -84,10 +95,17 @@ export default function TelaPrioridades() {
         })}
       </div>
 
+      <RankingDistritos selecionado={dsFiltro} onSelecionar={setDsFiltro} />
+
       {/* Tabela de acompanhamento */}
       <div>
-        <h2 className="tela__titulo" style={{ marginBottom: 16, fontSize: 14, textTransform: "uppercase", letterSpacing: 0.5, color: "var(--text-secondary)" }}>
-          Fila de acompanhamento
+        <h2 className="tela__titulo fila__titulo">
+          {dsFiltro ? `Bairros do DS ${ROMANOS[dsFiltro]}` : "Fila de acompanhamento"}
+          {dsFiltro && (
+            <button className="btn btn--secondary fila__limpar" onClick={() => setDsFiltro(null)}>
+              Mostrar todos
+            </button>
+          )}
         </h2>
         <div className="card" style={{ padding: 0, overflow: "auto" }}>
           <table className="fila-tabela">
@@ -102,8 +120,7 @@ export default function TelaPrioridades() {
               </tr>
             </thead>
             <tbody>
-              {restante.map((territorio, i) => {
-                const posicao = i + 4;
+              {linhasFila.map(({ territorio, posicao }) => {
                 const tendencia = getTendenciaTexto(territorio.tendenciaEpidemiologica);
                 return (
                   <tr
