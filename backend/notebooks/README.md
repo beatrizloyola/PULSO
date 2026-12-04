@@ -65,6 +65,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `sp4_moran_lisa.ipynb` | Moran global + LISA (2024) | mapa LISA, GeoJSON classificado, diagrama de Moran |
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
 | `../scripts/gerar_qualidade.py` | US15: relatório de qualidade por fonte/DS/ano | `us15_qualidade.csv`, `us15_resumo_fonte.csv`, heatmaps e `us15_meta.json` |
+| `../scripts/gerar_eda.py` | US16: EDA por DS (séries, STL, anos epidêmicos) | `us16_series_ds.csv`, `us16_decomposicao.csv`, `us16_anos.csv`, figuras e `us16_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -93,6 +94,21 @@ Regras centrais: chuva ausente é falha de cobertura (não zero); caso ausente n
 SINAN é zero (não faltante); população usa o proxy 2010, nunca o placeholder.
 Resumo e limitações em
 [`docs/spikes/US15-qualidade-dados.md`](../../docs/spikes/US15-qualidade-dados.md).
+
+## US16 — EDA por Distrito Sanitário
+
+O script `scripts/gerar_eda.py` monta as séries semanais por DS, roda a
+decomposição STL e compara os anos com o critério de epidemia do data card
+(total anual ≥ p75 de 2016–2025):
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_eda.py
+```
+
+Anos epidêmicos: **2016, 2021 e 2025**. Resumo em
+[`docs/spikes/US16-eda-por-ds.md`](../../docs/spikes/US16-eda-por-ds.md).
 
 ## US20 — hotspots por temporada
 
