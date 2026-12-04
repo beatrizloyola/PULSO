@@ -35,6 +35,11 @@ export async function fetchDetalheBairro(bairroId, semanaId) {
   return fetchJSON(`/prioridade/${bairroId}${qs}`);
 }
 
+export async function fetchRiscoDistritos({ semanaId, horizonte = 1 }) {
+  const qs = new URLSearchParams({ semana_id: semanaId, horizonte: String(horizonte) });
+  return fetchJSON(`/risco/distritos?${qs}`);
+}
+
 export async function fetchExplicacao(bairroId, semanaId) {
   return fetchJSON("/prioridade/explicacao", {
     method: "POST",

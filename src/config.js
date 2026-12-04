@@ -19,3 +19,6 @@ export const HORIZONTES = [
   { valor: 3, label: "3 semanas" },
   { valor: 4, label: "4 semanas" },
 ];
+
+// Distritos Sanitários são numerados de 1 a 8; o índice 0 fica vazio.
+export const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
