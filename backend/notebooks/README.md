@@ -66,6 +66,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
 | `../scripts/gerar_qualidade.py` | US15: relatório de qualidade por fonte/DS/ano | `us15_qualidade.csv`, `us15_resumo_fonte.csv`, heatmaps e `us15_meta.json` |
 | `../scripts/gerar_eda.py` | US16: EDA por DS (séries, STL, anos epidêmicos) | `us16_series_ds.csv`, `us16_decomposicao.csv`, `us16_anos.csv`, figuras e `us16_meta.json` |
+| `../scripts/gerar_correlacao_transversal.py` | US18: correlação territorial e VIF | `us18_correlacoes.csv`, `us18_vif.csv`, figuras e `us18_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -109,6 +110,21 @@ python scripts/gerar_eda.py
 
 Anos epidêmicos: **2016, 2021 e 2025**. Resumo em
 [`docs/spikes/US16-eda-por-ds.md`](../../docs/spikes/US16-eda-por-ds.md).
+
+## US18 — correlação transversal
+
+O script `scripts/gerar_correlacao_transversal.py` calcula Spearman por bairro
+(n = 94) entre variáveis territoriais e a incidência média, com BH e VIF:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_correlacao_transversal.py
+```
+
+LST (US11) e intermitência (US13) não existem na base e ficam como pendência.
+Resumo em
+[`docs/spikes/US18-correlacao-transversal.md`](../../docs/spikes/US18-correlacao-transversal.md).
 
 ## US20 — hotspots por temporada
 
