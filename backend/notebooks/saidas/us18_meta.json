@@ -1,0 +1,65 @@
+{
+  "gerado_em": "2026-12-09T23:29:09.596672+00:00",
+  "git_sha": "6aa9f6f",
+  "issue": "US18",
+  "metodo": "Spearman por bairro (n=94) + Benjamini-Hochberg; VIF dos preditores",
+  "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
+  "ano_populacao": 2010,
+  "n_bairros": 94,
+  "desfecho": "incidencia_media_100k",
+  "variaveis": [
+    "idh",
+    "log1p_densidade",
+    "log1p_zeis",
+    "log1p_area",
+    "vulnerabilidade_score",
+    "casos_por_km2"
+  ],
+  "preditores_vif": [
+    "idh",
+    "log1p_densidade",
+    "log1p_zeis",
+    "log1p_area",
+    "vulnerabilidade_score"
+  ],
+  "cobertura": {
+    "anos": [
+      2016,
+      2025
+    ],
+    "nota_incidencia": "incidencia_media_100k é a média semanal por 100 mil em 2016–2025"
+  },
+  "pendencias": [
+    {
+      "id": "US11",
+      "descricao": "LST / zonas de calor",
+      "impacto": "não existe na base; fora da correlação"
+    },
+    {
+      "id": "US13",
+      "descricao": "Intermitência de água por bairro",
+      "impacto": "não existe na base; fora da correlação"
+    },
+    {
+      "id": "US08",
+      "descricao": "População oficial (Censo 2022)",
+      "impacto": "densidade usa o proxy 2010; muda com a US08"
+    }
+  ],
+  "limitacoes": [
+    "Análise ecológica por bairro (n=94); não vale para indivíduos.",
+    "IDH é de 2010 (defasado) e densidade usa população proxy 2010.",
+    "casos_por_km2 e incidencia_media_100k são desfechos, não preditores."
+  ],
+  "bibliotecas": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "saidas": [
+    "us18_correlacoes.csv",
+    "us18_dispersao.png",
+    "us18_matriz_correlacao.png",
+    "us18_meta.json",
+    "us18_vif.csv"
+  ]
+}
