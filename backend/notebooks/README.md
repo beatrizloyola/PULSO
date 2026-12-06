@@ -68,6 +68,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `../scripts/gerar_eda.py` | US16: EDA por DS (séries, STL, anos epidêmicos) | `us16_series_ds.csv`, `us16_decomposicao.csv`, `us16_anos.csv`, figuras e `us16_meta.json` |
 | `../scripts/gerar_correlacao_transversal.py` | US18: correlação territorial e VIF | `us18_correlacoes.csv`, `us18_vif.csv`, figuras e `us18_meta.json` |
 | `../scripts/gerar_correlacao_defasada.py` | US17: CCF dessazonalizada por DS (lags 0–8) | `us17_correlacoes.csv`, `us17_resumo.csv`, heatmap e `us17_meta.json` |
+| `../scripts/gerar_canal_endemico.py` | US22: canal endêmico por bairro e DS | `us22_canal_endemico.csv`, `us22_resumo.csv`, figura e `us22_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -142,6 +143,22 @@ python scripts/gerar_correlacao_transversal.py
 LST (US11) e intermitência (US13) não existem na base e ficam como pendência.
 Resumo em
 [`docs/spikes/US18-correlacao-transversal.md`](../../docs/spikes/US18-correlacao-transversal.md).
+
+## US22 — canal endêmico
+
+O script `scripts/gerar_canal_endemico.py` calcula limiares semanais de
+incidência (p25/p75/p90) nos anos de referência e rotula cada semana por bairro
+e por DS:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_canal_endemico.py
+```
+
+Anos de referência: 2017, 2018, 2019, 2021, 2022 e 2023 (excluem 2016 epidêmico,
+2020 COVID e 2024–2025). Resumo em
+[`docs/spikes/US22-canal-endemico.md`](../../docs/spikes/US22-canal-endemico.md).
 
 ## US20 — hotspots por temporada
 
