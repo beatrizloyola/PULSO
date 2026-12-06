@@ -67,6 +67,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `../scripts/gerar_qualidade.py` | US15: relatório de qualidade por fonte/DS/ano | `us15_qualidade.csv`, `us15_resumo_fonte.csv`, heatmaps e `us15_meta.json` |
 | `../scripts/gerar_eda.py` | US16: EDA por DS (séries, STL, anos epidêmicos) | `us16_series_ds.csv`, `us16_decomposicao.csv`, `us16_anos.csv`, figuras e `us16_meta.json` |
 | `../scripts/gerar_correlacao_transversal.py` | US18: correlação territorial e VIF | `us18_correlacoes.csv`, `us18_vif.csv`, figuras e `us18_meta.json` |
+| `../scripts/gerar_correlacao_defasada.py` | US17: CCF dessazonalizada por DS (lags 0–8) | `us17_correlacoes.csv`, `us17_resumo.csv`, heatmap e `us17_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -110,6 +111,22 @@ python scripts/gerar_eda.py
 
 Anos epidêmicos: **2016, 2021 e 2025**. Resumo em
 [`docs/spikes/US16-eda-por-ds.md`](../../docs/spikes/US16-eda-por-ds.md).
+
+## US17 — correlação defasada
+
+O script `scripts/gerar_correlacao_defasada.py` calcula a CCF dessazonalizada
+(Spearman, lags 0–8) entre casos e chuva/temperatura por DS, com BH:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_correlacao_defasada.py
+# opcional: ovitrampas
+python scripts/gerar_correlacao_defasada.py --ovitrampas /caminho/ovitrampas.csv
+```
+
+Ovitrampas (US12) não existem na base e ficam como pendência. Resumo em
+[`docs/spikes/US17-correlacao-defasada.md`](../../docs/spikes/US17-correlacao-defasada.md).
 
 ## US18 — correlação transversal
 
