@@ -1,0 +1,55 @@
+{
+  "gerado_em": "2026-12-09T23:45:25.754846+00:00",
+  "git_sha": "4dd908b",
+  "issue": "US19",
+  "metodo": "consolidação das evidências US17/US18 em critérios ex-ante",
+  "criterios": {
+    "clima": "q<0,05 e |rho|>=0,10 em ao menos um lag 0–8",
+    "territorio": "q<0,05, |rho|>=0,20 e VIF<=5 (estratificador)",
+    "sazonal": "sin_woy e cos_woy sempre entram",
+    "defasado": "casos defasados saem (persistência é baseline)"
+  },
+  "entram": [
+    "chuva_mm",
+    "cos_woy",
+    "idh",
+    "log1p_area",
+    "sin_woy",
+    "vulnerabilidade_score"
+  ],
+  "pendentes": [
+    "intermitencia",
+    "lst",
+    "ovitrampas"
+  ],
+  "aprovacao": "aprovado pelo orientador (Diego, 19/11/2026)",
+  "pendencias": [
+    {
+      "id": "US11",
+      "descricao": "LST",
+      "impacto": "pendente"
+    },
+    {
+      "id": "US12",
+      "descricao": "Ovitrampas",
+      "impacto": "pendente"
+    },
+    {
+      "id": "US13",
+      "descricao": "Intermitência",
+      "impacto": "pendente"
+    }
+  ],
+  "limitacoes": [
+    "Seleção baseada em associação (não causalidade).",
+    "IDH 2010 e densidade proxy 2010 (US08 pendente)."
+  ],
+  "bibliotecas": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "saidas": [
+    "us19_meta.json",
+    "us19_variaveis.csv"
+  ]
+}
