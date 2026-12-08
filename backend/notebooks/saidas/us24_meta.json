@@ -1,0 +1,210 @@
+{
+  "historia": "US24 — GLM binomial negativa com offset de população",
+  "versao": "v1",
+  "gerado_em": "2026-12-08T14:05:14+00:00",
+  "git_sha": "158ed3c",
+  "especificacao": {
+    "alvo": "casos notificados não descartados (US04)",
+    "features": [
+      "chuva_lag2",
+      "chuva_roll4",
+      "temp_media",
+      "sin_woy",
+      "cos_woy"
+    ],
+    "offset": "log_populacao",
+    "familia": "NB2; comparada com Poisson",
+    "contemporaneidade": "chuva e temperatura descrevem a semana do alvo; modelo explicativo/nowcast, não previsão multi-semana"
+  },
+  "dados": {
+    "fonte_casos": "US04 SINAN 2016-2025",
+    "fonte_populacao": "proxy 2010 do Atlas/UDH (US09)",
+    "regra_populacao": "população da UDH dividida entre seus bairros",
+    "ano_populacao": 2010,
+    "n_obs": 30133,
+    "n_bairros": 94,
+    "n_semanas": 504,
+    "casos_total": 27319,
+    "temporadas": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "validacao": {
+    "esquema": "rolling-origin por temporada (ano civil)",
+    "purga": "treino só em semanas estritamente anteriores ao teste",
+    "minimo_semanas_treino": 39,
+    "baselines": [
+      "persistencia",
+      "sazonal_ingenuo"
+    ],
+    "folds": [
+      {
+        "temporada": 2017,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201652,
+        "semana_teste_min": 201701,
+        "semana_teste_max": 201752,
+        "n_semanas_treino": 48,
+        "n_semanas_teste": 52,
+        "n_treino": 4137,
+        "n_teste": 3694
+      },
+      {
+        "temporada": 2018,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201752,
+        "semana_teste_min": 201801,
+        "semana_teste_max": 201852,
+        "n_semanas_treino": 100,
+        "n_semanas_teste": 52,
+        "n_treino": 7831,
+        "n_teste": 3615
+      },
+      {
+        "temporada": 2019,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201852,
+        "semana_teste_min": 201901,
+        "semana_teste_max": 201952,
+        "n_semanas_treino": 152,
+        "n_semanas_teste": 38,
+        "n_treino": 11446,
+        "n_teste": 1513
+      },
+      {
+        "temporada": 2020,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201952,
+        "semana_teste_min": 202001,
+        "semana_teste_max": 202053,
+        "n_semanas_treino": 190,
+        "n_semanas_teste": 53,
+        "n_treino": 12959,
+        "n_teste": 2481
+      },
+      {
+        "temporada": 2021,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202053,
+        "semana_teste_min": 202101,
+        "semana_teste_max": 202152,
+        "n_semanas_treino": 243,
+        "n_semanas_teste": 52,
+        "n_treino": 15440,
+        "n_teste": 4402
+      },
+      {
+        "temporada": 2022,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202152,
+        "semana_teste_min": 202201,
+        "semana_teste_max": 202252,
+        "n_semanas_treino": 295,
+        "n_semanas_teste": 52,
+        "n_treino": 19842,
+        "n_teste": 3142
+      },
+      {
+        "temporada": 2023,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202252,
+        "semana_teste_min": 202301,
+        "semana_teste_max": 202352,
+        "n_semanas_treino": 347,
+        "n_semanas_teste": 52,
+        "n_treino": 22984,
+        "n_teste": 2536
+      },
+      {
+        "temporada": 2024,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202352,
+        "semana_teste_min": 202401,
+        "semana_teste_max": 202452,
+        "n_semanas_treino": 399,
+        "n_semanas_teste": 52,
+        "n_treino": 25520,
+        "n_teste": 2584
+      },
+      {
+        "temporada": 2025,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202452,
+        "semana_teste_min": 202501,
+        "semana_teste_max": 202553,
+        "n_semanas_treino": 451,
+        "n_semanas_teste": 53,
+        "n_treino": 28104,
+        "n_teste": 2029
+      }
+    ]
+  },
+  "resultados": {
+    "alpha": 3.6872426950078574,
+    "aic_nb2": 60366.71774324888,
+    "aic_poisson": 100538.51487910366,
+    "dispersao_pearson_poisson": 5.828927678653518,
+    "mae_medio_nb2": 1.3405553973910544,
+    "mae_medio_persistencia": 0.5774951996825854,
+    "skill_medio_nb2": 3.0004171425745474
+  },
+  "mlflow": {
+    "tracking_uri": "sqlite:////home/ariel/PULSO/PULSO-hackathon-aries/backend/mlflow.db",
+    "experimento": "pulso-glm-contagem",
+    "experimento_id": "1",
+    "run_id": "9e21117ed84e41c198f17a95662fa029",
+    "run_name": "nb2-offset-30133obs-20261208T140514Z"
+  },
+  "pendencias": [
+    {
+      "dependencia": "US08",
+      "impacto": "offset usa população proxy 2010; será recalculado"
+    },
+    {
+      "dependencia": "US19",
+      "impacto": "seleção de variáveis pode revisar a especificação do SP-2"
+    },
+    {
+      "dependencia": "US22/US23",
+      "impacto": "canal endêmico e limiares ainda não entram na avaliação"
+    },
+    {
+      "dependencia": "US26",
+      "impacto": "horizontes h>0 e promoção para serving não são escopo"
+    }
+  ],
+  "limitacoes": [
+    "Chuva/temperatura contemporâneas ao alvo: não é previsão multi-semana.",
+    "População proxy 2010; o offset e a escala dos coeficientes mudam com a US08.",
+    "Casos US04 excluem notificações descartadas e não corrigem subnotificação.",
+    "MAE em contagem bruta é dominada pelos bairros de maior volume.",
+    "NB2 não modela inflação de zeros; o excesso de zeros fica em alpha.",
+    "Ajuste e p-valores são descritivos, não causais (dados ecológicos)."
+  ],
+  "versoes": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3",
+    "scipy": "1.14.1",
+    "statsmodels": "0.14.4",
+    "matplotlib": "3.9.2",
+    "mlflow": "3.16.1"
+  },
+  "saidas": [
+    "us24_ajuste.png",
+    "us24_coeficientes.csv",
+    "us24_comparacao_modelos.csv",
+    "us24_irr.png",
+    "us24_meta.json",
+    "us24_previsoes.csv",
+    "us24_validacao_temporal.csv"
+  ]
+}
