@@ -1,7 +1,8 @@
-# Notebooks e scripts de análise — SP-2, SP-4, SP-5 e US20
+# Notebooks e scripts de análise — SP-2, SP-4, SP-5, US20 e US21
 
-Esta pasta guarda os notebooks dos spikes e o módulo `hotspots.py` da US20, do
-Squad Inteligência. Eles **não** fazem parte do runtime da API nem do CI de ML:
+Esta pasta guarda os notebooks dos spikes, o módulo `hotspots.py` da US20 e a
+base compartilhada `analise_bairro.py` + `perfis.py` da US21, do Squad
+Inteligência. Eles **não** fazem parte do runtime da API nem do CI de ML:
 dependem de `statsmodels` e do stack geoespacial (`geopandas`, `libpysal`,
 `esda`), que não são instalados em produção.
 
@@ -62,6 +63,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `sp4_moran_lisa.ipynb` | Moran global + LISA (2024) | mapa LISA, GeoJSON classificado, diagrama de Moran |
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
+| `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 
 > **Escopo por branch:** os notebooks são entregues em branches separadas
 > (`feature/sp2-glm-contagem`, `feature/sp4-moran-lisa` e `feature/sp5-clusters-k`).
@@ -90,6 +92,27 @@ existir. Um workflow opcional (follow-up) rodaria os testes
 espaciais com `requirements-analysis.txt`. Resumo e decisões em
 [`docs/spikes/US20-hotspots-por-temporada.md`](../../docs/spikes/US20-hotspots-por-temporada.md).
 
+## US21 — perfis territoriais
+
+O script `scripts/gerar_perfis.py` lê a série US04 e a geometria, monta a base
+por bairro (`analise_bairro.montar_painel_semanal`), roda Ward com k escolhido
+por silhouette + bootstrap e grava os artefatos `us21_*` em `notebooks/saidas/`:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_perfis.py
+# ou com mais reamostragens:
+python scripts/gerar_perfis.py --n-bootstrap 100
+```
+
+O padrão é k=2..8, 30 reamostragens de bootstrap e seed 42. Casos e incidência
+ficam fora da clusterização e entram só na validação externa (Kruskal-Wallis).
+A população é o **proxy 2010** do Atlas enquanto a US08 não chega: a incidência
+e os casos/km² serão recalculados automaticamente quando o denominador mudar.
+Resumo e handoff para a US30 em
+[`docs/spikes/US21-perfis-territoriais.md`](../../docs/spikes/US21-perfis-territoriais.md).
+
 ## População (opção A)
 
 Enquanto a US08 (Censo 2022) não chega, `_comum.carregar_populacao()` devolve
@@ -101,11 +124,13 @@ Enquanto a US08 (Censo 2022) não chega, `_comum.carregar_populacao()` devolve
 - SP-5: não há densidade; usamos área como proxy.
 - US20: o LISA roda sobre casos; a classificação HH/LL é invariante a um
   denominador constante, mas a leitura de risco por bairro não é.
+- US21: a população vem do proxy 2010 (`carregar_populacao_proxy`) e entra na
+  incidência e nos casos/km²; é o único ponto a trocar quando a US08 chegar.
 
 Quando a tabela oficial existir, troque **apenas** a implementação de
-`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`).
-Nenhuma fórmula dos notebooks muda. Reexecute os três notebooks e a US20,
-e atualize os resumos.
+`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`) e a
+de `analise_bairro.carregar_populacao_proxy()`. Nenhuma fórmula dos notebooks
+muda. Reexecute os três notebooks, a US20 e a US21, e atualize os resumos.
 
 ## Regras
 
@@ -114,4 +139,6 @@ e atualize os resumos.
 - Não adicionar essas dependências ao `requirements.txt` de produção/CI.
 - A US20 lê a série US04 versionada; ela não altera o painel nem o pipeline de
   produção.
+- A US21 lê US04, a geometria e a população proxy, e grava apenas em
+  `notebooks/saidas/`; não altera o painel nem o pipeline de produção.
 - Dados brutos não entram no git; `notebooks/saidas/` e os resumos entram.
