@@ -21,6 +21,14 @@ const COR_NIVEL = {
   baixo: "#22c55e",
 };
 
+const ROTULO_NIVEL = { baixo: "Baixo", moderado: "Moderado", alto: "Alto", critico: "Crítico" };
+
+const IMPACTO = {
+  negativo: { label: "Agrava o risco", cor: "var(--critico)" },
+  neutro: { label: "Neutro", cor: "var(--moderado)" },
+  positivo: { label: "Favorável", cor: "var(--baixo)" },
+};
+
 function styleFeature(feature) {
   const score = feature?.properties?.score ?? 0;
   return {
@@ -33,6 +41,46 @@ function styleFeature(feature) {
   };
 }
 
+function PainelDistrito({ distrito, cobertura, onFechar }) {
+  const nivel = distrito.nivel_risco;
+  return (
+    <>
+      <div className="painel-distrito__titulo">
+        <span>Distrito Sanitário {ROMANOS[distrito.ds]}</span>
+        <button className="painel-distrito__fechar" onClick={onFechar} aria-label="Fechar">✕</button>
+      </div>
+      <span className={`badge badge--${nivel}`}>{ROTULO_NIVEL[nivel] || nivel}</span>
+      <div style={{ marginTop: 6, color: "var(--text-secondary)" }}>
+        {distrito.casos_previstos} casos previstos
+      </div>
+
+      <div className="painel-distrito__secao-titulo">Fatores principais</div>
+      {(distrito.fatores || []).map((f) => (
+        <div className="painel-distrito__fator" key={f.fator}>
+          <span>{f.descricao}</span>
+          <span style={{ color: IMPACTO[f.impacto]?.cor, fontWeight: 600, whiteSpace: "nowrap" }}>
+            {IMPACTO[f.impacto]?.label || f.impacto}
+          </span>
+        </div>
+      ))}
+
+      <div className="painel-distrito__secao-titulo">Confiabilidade dos dados</div>
+      {cobertura?.desatualizados ? (
+        (cobertura.avisos || []).map((aviso) => (
+          <div className="painel-distrito__aviso" key={aviso}>⚠ {aviso}</div>
+        ))
+      ) : (
+        <div className="painel-distrito__aviso painel-distrito__aviso--ok">✓ Dados consolidados</div>
+      )}
+      {cobertura?.fontes_ausentes?.length > 0 && (
+        <div className="painel-distrito__fontes-ausentes">
+          Fontes ainda não integradas: {cobertura.fontes_ausentes.join(", ")}
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function MapaRecife({ onBairroClick }) {
   const { contextoPrevisao, dadosStatus } = usePulso();
   const { referenciaCod, alvoCod } = contextoPrevisao;
@@ -40,6 +88,8 @@ export default function MapaRecife({ onBairroClick }) {
   const [geojson, setGeojson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [riscoDistritos, setRiscoDistritos] = useState({});
+  const [detalhesPorDs, setDetalhesPorDs] = useState({});
+  const [coberturaDados, setCoberturaDados] = useState(null);
   const [camada, setCamada] = useState("bairros");
   const [dsSelecionado, setDsSelecionado] = useState(null);
 
@@ -80,10 +130,14 @@ export default function MapaRecife({ onBairroClick }) {
       .then((r) => r.json())
       .then((data) => {
         const porDs = {};
+        const detalhes = {};
         for (const d of data.distritos) {
           porDs[d.ds] = d.nivel_risco;
+          detalhes[d.ds] = d;
         }
         setRiscoDistritos(porDs);
+        setDetalhesPorDs(detalhes);
+        setCoberturaDados(data.cobertura_dados || null);
       })
       .catch((err) => console.error("[MapaRecife] Erro ao carregar risco dos distritos:", err));
   }, [referenciaCod, contextoPrevisao.horizonte]);
@@ -180,6 +234,15 @@ export default function MapaRecife({ onBairroClick }) {
           />
         )}
       </MapContainer>
+      {camada === "distritos" && dsSelecionado && detalhesPorDs[dsSelecionado] && (
+        <div className="mapa-painel-distrito">
+          <PainelDistrito
+            distrito={detalhesPorDs[dsSelecionado]}
+            cobertura={coberturaDados}
+            onFechar={() => setDsSelecionado(null)}
+          />
+        </div>
+      )}
       <div className="mapa-legenda">
         <div className="legenda-titulo">
           {camada === "bairros" ? "Prioridade dos Bairros" : "Risco dos Distritos"}
