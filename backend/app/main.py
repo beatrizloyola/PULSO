@@ -6,8 +6,11 @@ from flask_cors import CORS
 from app import config
 from app.services import model as model_svc
 from app.services import forecast_serving, data_sync, socioterritorial
+from app.services.data_fetch import ensure_all_data_files
 from app.shared.territorio import normalizar_nome_bairro, todos_territorios
 
+# Garante que os dados estáticos (geojson/csv do R2) existem antes de ler.
+ensure_all_data_files()
 
 # Carregar GeoJSON dos bairros do ESIG (polígonos reais) em memória no startup
 GEOJSON_BAIRROS = None
