@@ -369,7 +369,12 @@ def risco_distritos():
         "horizonte": meta["horizonte"],
         "modelo_status": "mock_agregado",
         "cobertura_dados": {
-            "semanas_consolidadas": True,
+            # Defasagem real do SINAN (mesma checagem usada em /prioridade), não
+            # um valor fixo: US31 pede aviso de defasagem, não só a lista de fontes.
+            "semanas_consolidadas": not meta["dados"]["desatualizados"],
+            "desatualizados": meta["dados"]["desatualizados"],
+            "avisos": meta["dados"]["avisos"],
+            "coletado_em": meta["dados"]["coletado_em"],
             "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"],
             "fontes_ausentes": ["Censo2022", "Ovitrampas", "Compesa"],
         },

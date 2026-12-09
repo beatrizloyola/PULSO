@@ -49,10 +49,17 @@ def test_risco_distritos_contrato_padrao(client):
     cobertura = data["cobertura_dados"]
     assert set(cobertura.keys()) == {
         "semanas_consolidadas",
+        "desatualizados",
+        "avisos",
+        "coletado_em",
         "fontes_disponiveis",
         "fontes_ausentes",
     }
-    assert cobertura["semanas_consolidadas"] is True
+    # CSV versionado no ambiente de teste não é uma coleta recente (test_forecast.py).
+    assert cobertura["desatualizados"] is True
+    assert cobertura["semanas_consolidadas"] is False
+    assert cobertura["coletado_em"] is None
+    assert isinstance(cobertura["avisos"], list) and cobertura["avisos"]
     assert cobertura["fontes_disponiveis"] == ["SINAN", "APAC", "Open-Meteo"]
     assert cobertura["fontes_ausentes"] == ["Censo2022", "Ovitrampas", "Compesa"]
 
