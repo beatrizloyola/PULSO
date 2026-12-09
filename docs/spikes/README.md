@@ -85,8 +85,9 @@ essa tabela.
 |---|---|---|
 | População por bairro | US08 | offset do SP-2 e da US24, incidência do SP-4 e da US20, densidade do SP-5 |
 | IDH | US09 | variável do SP-5; sensibilidade da US21 |
-| Intermitência de água | US13 | variável do SP-5 / US21 |
-| LST / ilhas de calor | US11 | variável do SP-5 / US21 |
+| Ovitrampas (IPO/IDO) | US12 | variável da US17; ausente, a CCF fica só com clima |
+| Intermitência de água | US13 | variável do SP-5 / US21 e da US18; ausente |
+| LST / ilhas de calor | US11 | variável do SP-5 / US21 e da US18; ausente |
 | Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos (a US20 usa notificação) |
 | Integração do histórico SINAN ao painel | US14 | a US20 e a US24 já usam a série 2016–2025; SP-2/SP-3 ainda no painel 2024–25 |
 | Canal endêmico e limiares | US22/US23 | avaliação da US24 é MAE/RMSE; limiares entram depois |
