@@ -474,7 +474,8 @@ def aplicar_perfis(
 ) -> pd.DataFrame:
     """Anexa ``cluster``, ``perfil`` e ``perfil_nome`` a cada bairro.
 
-    O contrato de handoff da US30 é ``key``, ``perfil`` e ``perfil_nome``.
+    O contrato de handoff da US30 é ``key``, ``cluster``, ``perfil`` e
+    ``perfil_nome``.
     """
     faltando = [c for c in ["cluster", "perfil", "perfil_nome"] if c not in resumo.columns]
     if faltando:

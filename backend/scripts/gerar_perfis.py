@@ -70,7 +70,7 @@ COLUNAS_SENSIBILIDADE = [
     "especificacao", "variaveis", "silhouette", "menor_cluster", "tamanhos",
 ]
 COLUNAS_GEOJSON = [
-    "key", "bairro", "ds", "perfil", "perfil_nome", "casos_medios",
+    "key", "bairro", "ds", "cluster", "perfil", "perfil_nome", "casos_medios",
     "casos_por_km2", "incidencia_media_100k", "vulnerabilidade_score",
     "zeis_ha", "area_km2",
 ]

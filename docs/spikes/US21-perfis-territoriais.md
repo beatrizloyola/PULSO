@@ -82,8 +82,9 @@ clusters já têm um bairro e o bootstrap deixa de informar.
 | **Perfil 3 — sem ZEIS / território compacto** | 1 | 49 | 21,53 | 28,19 | 4,03 | 25,00 | 0,00 | 0,92 | 0% |
 
 **Como ler "casos/km²":** é a média das densidades por bairro do cluster
-(`casos_medios / area_km2`), não a razão entre as colunas "Casos médios" e
-"Área". A razão dos totais daria outro valor (ex.: 86,98 / 5,36 ≈ 16,2 vs 26,85).
+(`mean(casos_medios_i / area_km2_i)`), não a razão entre as colunas "Casos
+médios" e "Área". A razão dos totais daria outro valor (ex.: 86,98 / 5,36 ≈
+16,2 vs 26,85).
 
 Exemplos por perfil (maiores volumes):
 
@@ -145,8 +146,9 @@ Mesmo k=3, especificações alternativas:
    documentada (silhouette + ARI p05 + tamanho mínimo).
 2. **Publicar os três perfis com os nomes do SP-5** — eles descrevem proxies
    territoriais (ZEIS e área), não risco final.
-3. **Levar `key`, `perfil` e `perfil_nome` para a US30** e usar `key`/`cluster`
-   como chave de join, nunca o código `perfil` antigo do SP-5.
+3. **Levar `key`, `cluster`, `perfil` e `perfil_nome` para a US30** e usar
+   `key` como chave e `cluster` como id estável, nunca o código `perfil` antigo
+   do SP-5.
 4. **Reexecutar na S2 quando chegarem** US08 (população/densidade), US11 (LST),
    US13 (intermitência) e US18/US19 (correlação e seleção de variáveis). Espera-se
    que o k e os nomes mudem.
@@ -188,8 +190,12 @@ por `key` e `cluster`; `perfil`/`perfil_nome` são rótulos de exibição.
 | `populacao` | float | proxy 2010 (US08 pendente) |
 
 `us21_perfis_bairros.geojson` tem 94 features, CRS84/EPSG:4326 e as propriedades
-`key`, `bairro`, `ds`, `perfil`, `perfil_nome`, `casos_medios`, `casos_por_km2`,
-`incidencia_media_100k`, `vulnerabilidade_score`, `zeis_ha`, `area_km2`.
+`key`, `bairro`, `ds`, `cluster`, `perfil`, `perfil_nome`, `casos_medios`,
+`casos_por_km2`, `incidencia_media_100k`, `vulnerabilidade_score`, `zeis_ha`,
+`area_km2`.
+
+O CSV e o GeoJSON trazem `cluster` e `perfil`; o mapa pode consumir o GeoJSON
+direto, e as demais colunas (casos por ano, população) ficam no CSV.
 
 ## Limitações
 

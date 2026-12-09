@@ -88,6 +88,7 @@ def test_gerar_perfis_artefatos(tmp_path):
     assert len(dados["features"]) == 94
     props = dados["features"][0]["properties"]
     assert set(props) == set(gerar_perfis.COLUNAS_GEOJSON)
+    assert props["cluster"] in set(range(k))
     assert props["perfil"] in set(range(1, k + 1))
     assert str(props["perfil_nome"]).startswith("Perfil ")
     lido = gpd.read_file(geojson_path)
