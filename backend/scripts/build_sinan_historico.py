@@ -24,9 +24,9 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import config
+from app.services.data_sync import mascara_municipio_residencia
 
 ANOS = list(range(2016, 2026))
-RECIFE_MUNICIP = "261160"
 SENTINELAS_BAIRRO = {"", "NAN", "NONE", "IGNORADO", "NAO INFORMADO",
                      "NÃO INFORMADO", "DESCONHECIDO", "OUTROS"}
 
@@ -51,12 +51,19 @@ def _col(df, candidates):
     return None
 
 
-def _filtrar_municipio(df, mun_col, municip=RECIFE_MUNICIP):
-    """Mantém apenas os registros do município de residência (padroniza a série)."""
-    if mun_col is None:
-        return df
-    mask = df[mun_col].astype(str).str.contains(municip, na=False)
-    return df[mask].copy()
+def _filtrar_municipio(df, resi_col, municip_col):
+    """Mantém casos do município de RESIDÊNCIA (ID_MN_RESI), com fallback para
+    o município de notificação quando a residência não é informada.
+
+    Usa o mesmo critério de app.services.data_sync.normalize_sinan (produção),
+    para que histórico e painel servido não divirjam de novo.
+    """
+    if resi_col is None and municip_col is None:
+        return df, 0
+    resi = df[resi_col] if resi_col is not None else pd.Series(pd.NA, index=df.index)
+    municip = df[municip_col] if municip_col is not None else None
+    mask, fallback_count = mascara_municipio_residencia(resi, municip)
+    return df[mask].copy(), fallback_count
 
 
 def _filtrar_descartados(df, class_col):
@@ -167,10 +174,14 @@ def main():
         df = _read_year(year)
         n_total = len(df)
 
-        # Filtro por município de RESIDÊNCIA em todos os anos (padroniza a série 2016-2025).
-        mun_col = _col(df, ["id_mn_resi", "co_municipio_residencia", "id_municip", "co_municipio_notificacao"])
-        if mun_col is not None:
-            df = _filtrar_municipio(df, mun_col)
+        # Filtro por município de RESIDÊNCIA em todos os anos (padroniza a série 2016-2025),
+        # com fallback para o município de notificação quando a residência não é informada —
+        # mesmo critério usado em produção (app.services.data_sync.normalize_sinan).
+        resi_col = _col(df, ["id_mn_resi", "co_municipio_residencia"])
+        municip_col = _col(df, ["id_municip", "co_municipio_notificacao"])
+        n_antes_filtro = len(df)
+        df, fallback_count = _filtrar_municipio(df, resi_col, municip_col)
+        n_excluidos_filtro = n_antes_filtro - len(df)
 
         bairro_col = _col(df, ["nm_bairro", "no_bairro_residencia", "no_bai", "nm_bai"])
         geocod_col = _col(df, ["id_bairro", "co_bairro_residencia", "co_bai"])
@@ -230,6 +241,10 @@ def main():
         report["anos"][str(year)] = {
             "registros_total_ckan": int(n_total),
             "registros_recife": int(n_recife),
+            "registros_excluidos_filtro_residencia": int(n_excluidos_filtro),
+            "registros_fallback_sem_residencia": int(fallback_count),
+            "col_residencia": resi_col,
+            "col_municipio_notificacao": municip_col,
             "registros_com_semana": int(len(work)) if (semana_col is not None and bairro_col is not None) else 0,
             "casos_agregados": total_year,
             "bairros_distintos": int(agg["bairro"].nunique()) if len(agg) else 0,
