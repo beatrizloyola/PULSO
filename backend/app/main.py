@@ -1,4 +1,5 @@
 import json
+import os
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -24,11 +25,13 @@ else:
     print("   ⚠️  GeoJSON bairros_esig não encontrado para mapa.")
 
 app = Flask(__name__)
-CORS(app, origins=[
+_default_origins = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://sistemapulso.up.railway.app",
-])
+]
+_extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+CORS(app, origins=_default_origins + _extra_origins)
 
 # Startup
 print("🚀 [PULSO Backend] Iniciando...")
