@@ -13,7 +13,7 @@ Método (SP-2 + SP-3):
   ``sin_woy`` e ``cos_woy`` (as mesmas do SP-2);
 - **offset:** ``log(população)``, com a população proxy 2010 enquanto a US08
   não chega;
-- **comparação:** Poisson × binomial negativa NB2 no painel completo;
+- **comparação:** Poisson × binomial negativa NB2 no painel modelável;
 - **validação:** rolling-origin por temporada (ano civil), treino só em
   temporadas anteriores, com baselines de persistência e sazonal-ingênuo;
 - **registro:** um run no experimento ``pulso-glm-contagem`` do MLflow, sem
@@ -447,7 +447,6 @@ def _log_mlflow(
             mlflow.log_artifact(str(artefato))
 
         return {
-            "tracking_uri": tracking_uri,
             "experimento": experimento,
             "experimento_id": experimento_id,
             "run_id": run.info.run_id,

@@ -158,7 +158,6 @@
     "skill_medio_nb2": 3.0004171425745474
   },
   "mlflow": {
-    "tracking_uri": "sqlite:////home/ariel/PULSO/PULSO-hackathon-aries/backend/mlflow.db",
     "experimento": "pulso-glm-contagem",
     "experimento_id": "1",
     "run_id": "9e21117ed84e41c198f17a95662fa029",

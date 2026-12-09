@@ -178,6 +178,7 @@ def test_log_mlflow_registra_run_e_artefatos(tmp_path, monkeypatch):
     )
 
     assert info["experimento"] == "pulso-glm-teste"
+    assert "tracking_uri" not in info
     mlflow.set_tracking_uri(f"sqlite:///{tmp_path / 'mlflow.db'}")
     client = mlflow.MlflowClient()
     run = client.get_run(info["run_id"])

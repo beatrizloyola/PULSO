@@ -32,9 +32,10 @@ variáveis nem adiciona lags de casos.
 
 - **Unidade:** bairro × semana epidemiológica (SE), 94 bairros.
 - **Alvo:** `casos` notificados não descartados na semana (US04).
-- **Cobertura modelável:** **30.133 observações**, 94 bairros, **504 semanas**,
-  **27.319 casos**. Semanas com chuva incompleta ficam fora (por isso 2019 tem
-  38 semanas de teste, não 52).
+- **Cobertura modelável:** **30.133 de 49.068 bairro-semanas (61%)** e
+  **27.319 de 40.320 casos (68%)**, 94 bairros e 504 semanas com alguma
+  observação modelável. Semanas com chuva incompleta e a janela de lags ficam
+  fora (por isso 2019 tem 38 semanas de teste, não 52).
 - **Features (SP-2):**
   - `chuva_lag2` = chuva em t−2;
   - `chuva_roll4` = soma da chuva em t−4..t−1 (não inclui a semana do alvo);
@@ -54,11 +55,12 @@ variáveis nem adiciona lags de casos.
 - **Métricas:** MAE, RMSE, viés e Spearman; `skill = MAE / MAE_persistência`
   (abaixo de 1 = melhor que a persistência).
 - **MLflow:** experimento `pulso-glm-contagem`, tracking sqlite local
-  (`backend/mlflow.db`, gitignored). O modelo **não** é promovido para serving.
+  (`backend/mlflow.db`, gitignored); o meta guarda experimento e `run_id`, não o
+  caminho do tracking. O modelo **não** é promovido para serving.
 
 ## Resultado
 
-### Poisson × NB2 no painel completo
+### Poisson × NB2 no painel modelável
 
 | Modelo | log-veross. | AIC | BIC | alpha | Dispersão de Pearson |
 |---|---:|---:|---:|---:|---:|
@@ -186,6 +188,9 @@ artefatos:
 - **Sem lags de casos:** por desenho (SP-2), o modelo não usa a autocorrelação
   semanal — que é justamente o que faz a persistência ganhar.
 - **Zero-inflação:** 73,6% de zeros na base modelável; a NB2 não é hurdle.
+- **Corte não aleatório:** 39% das bairro-semanas e 32% dos casos ficam fora
+  por chuva incompleta (US05) ou janela de lags; se a falha de estação coincide
+  com eventos extremos, a amostra sub-representa picos e o MAE fica otimista.
 - **Fonte US04:** exclui notificações descartadas e não corrige subnotificação
   nem atraso do SINAN.
 - **MAE em contagem bruta:** é dominado pelos bairros de maior volume; o skill
