@@ -44,7 +44,10 @@ export default function MapaRecife({ onBairroClick }) {
   const [dsSelecionado, setDsSelecionado] = useState(null);
 
   useEffect(() => {
-    if (!referenciaCod || !alvoCod) return;
+    if (!referenciaCod || !alvoCod) {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     const qs = new URLSearchParams({
