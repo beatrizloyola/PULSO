@@ -1,0 +1,8 @@
+app/data/cemaden_recife/
+notebooks/
+tests/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
