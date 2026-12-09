@@ -1,68 +1,109 @@
+import { useEffect, useState } from "react";
 import { usePulso } from "../context/PulsoContext";
-import { PESOS_PRIORIZACAO } from "../data/priorizacao";
+import { fetchExplicacao } from "../services/api";
 import BadgeClassificacao from "../components/BadgeClassificacao";
 
-const NOMES_FEATURES = {
-  tendenciaEpidemiologica: "Tendência epidemiológica",
-  condicoesClimaticas: "Condições climáticas",
-  focosIdentificados: "Focos identificados",
-  vulnerabilidadeTerritorial: "Vulnerabilidade territorial",
-  historico: "Histórico",
+// Agrupa as features brutas do modelo (SHAP) nas categorias exibidas na tela.
+const GRUPOS_FEATURES = {
+  tendenciaEpidemiologica: {
+    label: "Tendência epidemiológica",
+    features: ["casos", "casos_lag1", "casos_lag2", "casos_lag3", "roll4_mean", "trend", "sin_woy", "cos_woy"],
+  },
+  condicoesClimaticas: {
+    label: "Condições climáticas",
+    features: ["chuva_mm", "chuva_lag2", "chuva_lag4", "chuva_roll4", "temp_media", "temp_max", "temp_roll4"],
+  },
+  vulnerabilidadeTerritorial: {
+    label: "Vulnerabilidade territorial",
+    features: ["vuln", "vizinhos_ds"],
+  },
+  historico: {
+    label: "Histórico",
+    features: ["hist"],
+  },
 };
 
-function formatarFatorValor(chave, valor) {
-  if (chave === "tendenciaEpidemiologica") {
-    const crescimento = valor >= 50 ? `+${((valor - 50) * 2).toFixed(0)}%` : `${((valor - 50) * 2).toFixed(0)}%`;
-    return { valor: crescimento, descricao: "Aumento das notificações em relação ao período anterior." };
-  }
-  if (chave === "condicoesClimaticas") {
-    return { valor: `+${valor.toFixed(0)}%`, descricao: "Chuva acumulada acima da média histórica do período." };
-  }
-  if (chave === "focosIdentificados") {
-    return { valor: `+${valor.toFixed(0)}%`, descricao: "Crescimento recente dos focos registrados." };
-  }
-  if (chave === "vulnerabilidadeTerritorial") {
-    const nivel = valor >= 70 ? "Alta" : valor >= 40 ? "Média" : "Baixa";
-    return { valor: nivel, descricao: "Presença de fatores territoriais associados à maior exposição." };
-  }
-  return { valor: "Padrão", descricao: "Períodos anteriores com sinais similares apresentaram agravamento posterior." };
+function agruparContribuicoes(contribuicoes) {
+  const porFeature = Object.fromEntries((contribuicoes || []).map((c) => [c.feature, c]));
+  const grupos = Object.entries(GRUPOS_FEATURES).map(([chave, def]) => {
+    const itens = def.features.map((f) => porFeature[f]).filter(Boolean);
+    const somaAbs = itens.reduce((acc, i) => acc + Math.abs(i.contribuicao), 0);
+    const somaAssinada = itens.reduce((acc, i) => acc + i.contribuicao, 0);
+    return { chave, label: def.label, somaAbs, somaAssinada };
+  });
+  const totalAbs = grupos.reduce((acc, g) => acc + g.somaAbs, 0) || 1;
+  return grupos
+    .map((g) => ({ ...g, percentual: (g.somaAbs / totalAbs) * 100 }))
+    .sort((a, b) => b.somaAbs - a.somaAbs);
 }
 
-// Evolução simulada das últimas semanas
-const EVOLUCAO_MOCK = [
-  { semana: "Atual - 3", alerta: "Estável", classe: "evolucao-tabela__alerta--estavel" },
-  { semana: "Atual - 2", alerta: "Atenção", classe: "evolucao-tabela__alerta--atencao" },
-  { semana: "Atual - 1", alerta: "Alto", classe: "evolucao-tabela__alerta--alto" },
-  { semana: "Atual", alerta: "Crítico", classe: "evolucao-tabela__alerta--critico" },
-];
-
 export default function TelaExplicacao() {
-  const { territoriosOrdenados, territorioSelecionado, irPara, idhReferencia } = usePulso();
+  const {
+    territoriosOrdenados,
+    territorioSelecionado,
+    irPara,
+    idhReferencia,
+    semanaSelecionada,
+    horizonteSelecionado,
+    dadosStatus,
+  } = usePulso();
   const territorio =
     territoriosOrdenados.find((t) => t.nome?.toUpperCase() === territorioSelecionado?.toUpperCase()) ??
     territoriosOrdenados[0];
+
+  const [explicacao, setExplicacao] = useState(null);
+  const [status, setStatus] = useState({ loading: true, error: null });
+
+  useEffect(() => {
+    if (!territorio?.bairroId) return;
+    let cancelled = false;
+    setStatus({ loading: true, error: null });
+    fetchExplicacao(territorio.bairroId, semanaSelecionada)
+      .then((data) => {
+        if (cancelled) return;
+        setExplicacao(data);
+        setStatus({ loading: false, error: null });
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setStatus({ loading: false, error: e.message });
+      });
+    return () => { cancelled = true; };
+  }, [territorio?.bairroId, semanaSelecionada, horizonteSelecionado]);
 
   if (!territorio) return null;
 
   const idhAno = idhReferencia?.ano ?? 2010;
   const defasagemAnos = Math.max(0, new Date().getFullYear() - idhAno);
 
-  const componentes = [
-    { chave: "tendenciaEpidemiologica", valor: territorio.tendenciaEpidemiologica },
-    { chave: "condicoesClimaticas", valor: territorio.condicoesClimaticas },
-    { chave: "focosIdentificados", valor: territorio.focosIdentificados },
-    { chave: "vulnerabilidadeTerritorial", valor: territorio.vulnerabilidadeTerritorial },
-    { chave: "historico", valor: territorio.historico },
-  ];
+  if (status.loading) {
+    return (
+      <div className="tela">
+        <div className="card">Carregando explicação do modelo…</div>
+      </div>
+    );
+  }
 
-  const contribuicoes = componentes.map((c) => ({
-    ...c,
-    label: NOMES_FEATURES[c.chave],
-    contribuicao: c.valor * PESOS_PRIORIZACAO[c.chave],
-    percentual: PESOS_PRIORIZACAO[c.chave] * 100,
-  }));
+  if (status.error || !explicacao) {
+    return (
+      <div className="tela">
+        <div className="card">
+          Não foi possível carregar a explicação do modelo para {territorio.nome}.
+          {status.error ? ` (${status.error})` : ""}
+        </div>
+      </div>
+    );
+  }
 
-  const maxContrib = Math.max(...contribuicoes.map((c) => c.contribuicao)) || 1;
+  const grupos = agruparContribuicoes(explicacao.contribuicoes);
+  const maxPercentual = Math.max(...grupos.map((g) => g.percentual)) || 1;
+  const principais = grupos.slice(0, 2).filter((g) => g.somaAbs > 0);
+
+  const casosAtual = territorio.casosSemanaAtual ?? 0;
+  const casosAnterior = territorio.casosSemanaAnterior ?? 0;
+  const variacaoCasos = casosAnterior > 0
+    ? ((casosAtual - casosAnterior) / casosAnterior) * 100
+    : null;
 
   return (
     <div className="tela">
@@ -75,12 +116,14 @@ export default function TelaExplicacao() {
       <div className="card explicacao-cabecalho">
         <div className="explicacao-cabecalho__left">
           <div style={{ fontSize: 20, fontWeight: 700 }}>
-            {territorio.nome} — Prioridade {territorio.score}/100
+            {territorio.nome} — Prioridade {explicacao.score}/100
           </div>
         </div>
         <div className="explicacao__badges">
           <BadgeClassificacao classificacao={territorio.classificacao} />
-          <span className="badge-confianca">Confiança da análise: Alta</span>
+          <span className="badge-confianca">
+            {dadosStatus?.desatualizados ? "Dados desatualizados" : "Dados atualizados"}
+          </span>
         </div>
       </div>
 
@@ -90,26 +133,27 @@ export default function TelaExplicacao() {
           Por que este território é prioritário?
         </div>
         <div className="explicacao-intro__texto">
-          A combinação de crescimento das notificações, chuva acumulada acima da
-          média e aumento de focos identificados elevou a prioridade de
-          intervenção no território.
+          {principais.length > 0
+            ? `O modelo identificou ${principais.map((g) => g.label.toLowerCase()).join(" e ")} como os fatores de maior peso na previsão para este território.`
+            : "O modelo não identificou fatores com peso relevante na previsão para este território."}
         </div>
       </div>
 
-      {/* Fatores identificados (5 cards) */}
+      {/* Fatores identificados */}
       <div className="fatores-grid">
-        {componentes.map((c) => {
-          const formatado = formatarFatorValor(c.chave, c.valor);
-          return (
-            <div key={c.chave} className="card fator-card">
-              <div className="fator-card__nome">{NOMES_FEATURES[c.chave]}</div>
-              <div className={`fator-card__valor ${c.valor >= 70 ? "fator-card__valor--critico" : c.valor >= 50 ? "fator-card__valor--alto" : ""}`}>
-                {formatado.valor}
-              </div>
-              <div className="fator-card__descricao">{formatado.descricao}</div>
+        {grupos.map((g) => (
+          <div key={g.chave} className="card fator-card">
+            <div className="fator-card__nome">{g.label}</div>
+            <div className={`fator-card__valor ${g.percentual >= 40 ? "fator-card__valor--critico" : g.percentual >= 25 ? "fator-card__valor--alto" : ""}`}>
+              {g.somaAssinada >= 0 ? "+" : "-"}{g.percentual.toFixed(0)}%
             </div>
-          );
-        })}
+            <div className="fator-card__descricao">
+              {g.somaAssinada >= 0
+                ? "Contribuiu para aumentar o risco previsto."
+                : "Contribuiu para reduzir o risco previsto."}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Contexto socioterritorial — referência, não componente do score */}
@@ -135,50 +179,57 @@ export default function TelaExplicacao() {
         </div>
       )}
 
-      {/* Barras de contribuição + Evolução */}
+      {/* Barras de contribuição + variação real de casos */}
       <div className="visao-geral__grid">
         <div className="card contribuicoes-card">
           <div className="contribuicoes-card__titulo">
             Fatores que influenciaram a prioridade
           </div>
-          {contribuicoes.map((c) => (
-            <div key={c.chave} className="contribuicao-barra-figma">
-              <span className="contribuicao-barra-figma__label">{c.label}</span>
+          {grupos.map((g) => (
+            <div key={g.chave} className="contribuicao-barra-figma">
+              <span className="contribuicao-barra-figma__label">{g.label}</span>
               <div className="contribuicao-barra-figma__track">
                 <div
                   className="contribuicao-barra-figma__fill"
-                  style={{ width: `${(c.contribuicao / maxContrib) * 100}%` }}
+                  style={{ width: `${(g.percentual / maxPercentual) * 100}%` }}
                 />
               </div>
               <span className="contribuicao-barra-figma__percent">
-                {c.percentual.toFixed(0)}%
+                {g.percentual.toFixed(0)}%
               </span>
             </div>
           ))}
           <div className="nota-metodologica">
-            Os percentuais representam a contribuição dos grupos de sinais para a
-            priorização atual e não uma relação individual de causalidade.
+            Percentuais calculados a partir da decomposição SHAP da previsão do
+            modelo para este território e esta semana; não representam causalidade individual.
           </div>
         </div>
 
         <div className="card evolucao-card">
-          <div className="evolucao-card__titulo">Evolução dos sinais</div>
+          <div className="evolucao-card__titulo">Casos notificados</div>
           <table className="evolucao-tabela">
             <thead>
               <tr>
                 <th>Semana</th>
-                <th>Alerta</th>
+                <th>Casos</th>
               </tr>
             </thead>
             <tbody>
-              {EVOLUCAO_MOCK.map((e) => (
-                <tr key={e.semana}>
-                  <td>{e.semana}</td>
-                  <td className={e.classe}>{e.alerta}</td>
-                </tr>
-              ))}
+              <tr>
+                <td>Anterior</td>
+                <td>{casosAnterior}</td>
+              </tr>
+              <tr>
+                <td>Atual</td>
+                <td>{casosAtual}</td>
+              </tr>
             </tbody>
           </table>
+          {variacaoCasos != null && (
+            <div className="nota-metodologica">
+              Variação de {variacaoCasos >= 0 ? "+" : ""}{variacaoCasos.toFixed(0)}% em relação à semana anterior.
+            </div>
+          )}
         </div>
       </div>
 
