@@ -1,0 +1,5 @@
+especificacao,variaveis,silhouette,menor_cluster,tamanhos
+territorial (primário),vulnerabilidade_score + log_zeis + log_area,0.468,19,"[26, 49, 19]"
++ histórico de surto,vulnerabilidade_score + log_zeis + log_area + historico_alto,0.584,10,"[25, 59, 10]"
++ casos médios (circular),vulnerabilidade_score + log_zeis + log_area + log_casos,0.408,10,"[59, 25, 10]"
++ IDH 2010 (US09),vulnerabilidade_score + log_zeis + log_area + idh,0.417,25,"[40, 29, 25]"

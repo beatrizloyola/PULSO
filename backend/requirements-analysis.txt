@@ -24,6 +24,9 @@ esda==2.6.0
 mapclassify==2.8.1
 matplotlib==3.9.2
 
+# Registro do run da US24 (mesmo MLflow do serving, experimento próprio)
+mlflow==3.16.1
+
 # Execução e exportação dos notebooks
 jupyterlab==4.3.0
 nbconvert==7.16.4
