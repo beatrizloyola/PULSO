@@ -46,6 +46,7 @@ export default function TelaExplicacao() {
     semanaSelecionada,
     horizonteSelecionado,
     dadosStatus,
+    apiStatus,
   } = usePulso();
   const territorio =
     territoriosOrdenados.find((t) => t.nome?.toUpperCase() === territorioSelecionado?.toUpperCase()) ??
@@ -71,7 +72,19 @@ export default function TelaExplicacao() {
     return () => { cancelled = true; };
   }, [territorio?.bairroId, semanaSelecionada, horizonteSelecionado]);
 
-  if (!territorio) return null;
+  if (!territorio) {
+    return (
+      <div className="tela">
+        <div className="card">
+          {apiStatus?.error
+            ? `Não foi possível carregar a explicação: ${apiStatus.error}`
+            : apiStatus?.loading
+            ? "Carregando explicação…"
+            : "Nenhum território disponível para exibir."}
+        </div>
+      </div>
+    );
+  }
 
   const idhAno = idhReferencia?.ano ?? 2010;
   const defasagemAnos = Math.max(0, new Date().getFullYear() - idhAno);
