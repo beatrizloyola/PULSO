@@ -13,7 +13,7 @@ function classificacaoParaClasseCSS(classificacao) {
 }
 
 export default function TelaVisaoGeral() {
-  const { capacidadeEquipes, cobertura, territoriosOrdenados, irPara } = usePulso();
+  const { capacidadeEquipes, cobertura, territoriosOrdenados, irPara, dadosStatus } = usePulso();
 
   const top3 = territoriosOrdenados.slice(0, 3);
   const comSinaisAtencao = territoriosOrdenados.filter(
@@ -23,13 +23,29 @@ export default function TelaVisaoGeral() {
     (t) => t.classificacao?.chave === "critico"
   ).length;
 
-  // Sinais simulados para exibição
-  const sinais = [
-    "Chuva acumulada acima da média em 4 territórios.",
-    "Crescimento de notificações em 3 áreas prioritárias.",
-    "2 territórios apresentam aumento simultâneo de focos e vulnerabilidade.",
-    "Nova atualização climática recebida.",
-  ];
+  // Sinais calculados a partir dos dados da semana/horizonte selecionados
+  const notificacoesEmAlta = territoriosOrdenados.filter(
+    (t) => t.casosSemanaAtual > t.casosSemanaAnterior
+  ).length;
+  const focosEVulnerabilidade = territoriosOrdenados.filter(
+    (t) => t.focosIdentificados >= 70 && t.vulnerabilidadeTerritorial >= 70
+  ).length;
+  const chuvaAcumulada = territoriosOrdenados[0]?.chuvaAcumuladaMm;
+
+  const sinais = [];
+  if (chuvaAcumulada != null) {
+    sinais.push(`Chuva acumulada no município: ${chuvaAcumulada.toFixed(0)} mm no período.`);
+  }
+  if (notificacoesEmAlta > 0) {
+    sinais.push(`Crescimento de notificações em relação à semana anterior em ${notificacoesEmAlta} territórios.`);
+  }
+  if (focosEVulnerabilidade > 0) {
+    sinais.push(`${focosEVulnerabilidade} territórios apresentam foco e vulnerabilidade territorial altos simultaneamente.`);
+  }
+  (dadosStatus?.avisos || []).forEach((aviso) => sinais.push(aviso));
+  if (sinais.length === 0) {
+    sinais.push("Nenhum sinal de atenção identificado para a semana e horizonte selecionados.");
+  }
 
   return (
     <div className="tela">
