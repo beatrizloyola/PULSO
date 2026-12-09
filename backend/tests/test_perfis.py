@@ -1,7 +1,8 @@
 """Testes da lógica da US21 — perfis territoriais dos bairros.
 
-Só roda onde existem ``scikit-learn`` e ``scipy`` (ambiente de análise). O CI
-de ML instala apenas ``requirements.txt``; lá o módulo inteiro é pulado.
+``scikit-learn`` e ``scipy`` vêm de ``requirements.txt`` e rodam também no CI
+de ML. O único teste que depende do stack geoespacial (``geopandas``) é pulado
+lá, porque esse pacote só existe no ambiente de análise.
 """
 import sys
 from pathlib import Path
@@ -63,6 +64,7 @@ def _blobs(n_por_grupo=30, semente=0):
 
 
 def test_carregar_areas_km2_cobre_94_bairros_positivos():
+    pytest.importorskip("geopandas")
     areas = perfis.carregar_areas_km2()
 
     assert len(areas) == 94
