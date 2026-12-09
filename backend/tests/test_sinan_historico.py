@@ -42,8 +42,9 @@ def test_norm_remove_acentos_e_trata_sentinelas():
 
 
 def test_filtro_municipio_mantem_apenas_recife(amostra_sinan):
-    out = _filtrar_municipio(amostra_sinan, "id_mn_resi")
+    out, fallback_count = _filtrar_municipio(amostra_sinan, "id_mn_resi", None)
     assert out["id_mn_resi"].tolist() == ["261160", "261160", "261160"]
+    assert fallback_count == 0
 
 
 def test_filtro_descarta_classificacao_5(amostra_sinan):
