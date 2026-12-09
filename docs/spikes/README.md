@@ -1,8 +1,8 @@
 # Spikes — Inteligência
 
-Resumos de 1 página dos spikes e das histórias US20, US21 e US24 do Squad
-Inteligência, para a sessão com o orientador. Cada resumo aponta para o
-notebook/script executável e para as saídas em `backend/notebooks/saidas/`.
+Resumos de 1 página dos spikes e das histórias do Squad Inteligência, para a
+sessão com o orientador. Cada resumo aponta para o notebook/script executável e
+para as saídas em `backend/notebooks/saidas/`.
 
 | Spike/História | Tema | Sprint | Status | Resumo |
 |---|---|---|---|---|
@@ -10,9 +10,16 @@ notebook/script executável e para as saídas em `backend/notebooks/saidas/`.
 | **SP-2** | Modelos de contagem: Poisson vs binomial negativa, offset | S0 | ✅ concluído | [SP-2-modelos-contagem.md](SP-2-modelos-contagem.md) |
 | **SP-4** | Estatística espacial: Moran global e LISA | S1 | ✅ concluído | [SP-4-estatistica-espacial.md](SP-4-estatistica-espacial.md) |
 | **SP-5** | Clusterização e escolha de k | S1 | ✅ concluído | [SP-5-clusterizacao-k.md](SP-5-clusterizacao-k.md) |
+| **US15** | Relatório de qualidade de dados | S2 | ✅ concluído | [US15-qualidade-dados.md](US15-qualidade-dados.md) |
+| **US16** | EDA por Distrito Sanitário | S1 | ✅ concluído | [US16-eda-por-ds.md](US16-eda-por-ds.md) |
+| **US17** | Correlação defasada (clima × casos) | S2 | ⚠️ parcial (ovitrampas) | [US17-correlacao-defasada.md](US17-correlacao-defasada.md) |
+| **US18** | Correlação transversal e VIF | S2 | ⚠️ parcial (LST/intermitência) | [US18-correlacao-transversal.md](US18-correlacao-transversal.md) |
+| **US19** | Seleção de variáveis | S2 | ✅ aprovado | [US19-selecao-variaveis.md](US19-selecao-variaveis.md) |
 | **US20** | Hotspots LISA por temporada (operacionaliza o SP-4) | S2 | ✅ concluído | [US20-hotspots-por-temporada.md](US20-hotspots-por-temporada.md) |
 | **US21** | Perfis territoriais por bairro (operacionaliza o SP-5) | S2 | ✅ concluído (v1) | [US21-perfis-territoriais.md](US21-perfis-territoriais.md) |
+| **US22** | Canal endêmico por bairro e DS | S1 | ✅ aprovado | [US22-canal-endemico.md](US22-canal-endemico.md) |
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
+| **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
 > temporadas (2016–2025), GeoJSON por temporada e sensibilidades de fonte e pesos.
@@ -41,6 +48,18 @@ python scripts/gerar_perfis.py
 
 # US24 — GLM binomial negativa com offset (script, não notebook)
 python scripts/gerar_glm.py
+
+# US15 — qualidade de dados · US16 — EDA por DS · US18 — correlação transversal
+python scripts/gerar_qualidade.py
+python scripts/gerar_eda.py
+python scripts/gerar_correlacao_transversal.py
+
+# US17 — correlação defasada (ovitrampas opcional) · US22 — canal endêmico
+python scripts/gerar_correlacao_defasada.py
+python scripts/gerar_canal_endemico.py
+
+# US19 — seleção de variáveis (depende das saídas US17/US18)
+python scripts/gerar_selecao.py
 ```
 
 Detalhes em [`backend/notebooks/README.md`](../../backend/notebooks/README.md).
