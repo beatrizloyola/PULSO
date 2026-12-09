@@ -20,6 +20,7 @@ from sklearn.metrics import mean_absolute_error
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import config
 from app.services import forecast_features as ff
+from app.services.data_fetch import ensure_all_data_files
 from app.services.forecaster import PulsoForecaster
 from app.services.tracking import init_tracking
 
@@ -61,6 +62,7 @@ def _run_name() -> str:
 
 
 def main():
+    ensure_all_data_files()
     init_tracking()
     cutoff, k = config.FORECAST_BACKTEST_CUTOFF, config.FORECAST_TOP_K
 

@@ -9,6 +9,9 @@ import pytest
 import requests
 from app import config
 from app.services import forecast_serving
+from app.services.data_fetch import ensure_all_data_files
+
+ensure_all_data_files()
 
 
 @pytest.fixture(autouse=True)
