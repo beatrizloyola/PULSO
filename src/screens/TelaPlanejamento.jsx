@@ -7,7 +7,7 @@ const MAX_EQUIPES = 10;
 const BAIRROS_VISIVEIS = 15;
 
 export default function TelaPlanejamento() {
-  const { capacidadeEquipes, setCapacidadeEquipes, cobertura, territoriosOrdenados } =
+  const { capacidadeEquipes, setCapacidadeEquipes, cobertura, territoriosOrdenados, apiStatus } =
     usePulso();
 
   const anteriorRef = useRef({ capacidade: capacidadeEquipes, percentual: cobertura.percentual });
@@ -25,6 +25,22 @@ export default function TelaPlanejamento() {
       anteriorRef.current = { capacidade: capacidadeEquipes, percentual: cobertura.percentual };
     }
   }, [capacidadeEquipes, cobertura.percentual]);
+
+  if (apiStatus?.error) {
+    return (
+      <div className="tela">
+        <div className="card">Não foi possível carregar os territórios: {apiStatus.error}</div>
+      </div>
+    );
+  }
+
+  if (apiStatus?.loading && territoriosOrdenados.length === 0) {
+    return (
+      <div className="tela">
+        <div className="card">Carregando territórios…</div>
+      </div>
+    );
+  }
 
   return (
     <div className="tela">

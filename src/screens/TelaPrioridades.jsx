@@ -9,12 +9,28 @@ function getTendenciaTexto(tendencia) {
 }
 
 export default function TelaPrioridades() {
-  const { territoriosOrdenados, capacidadeEquipes, irPara, contextoPrevisao } = usePulso();
+  const { territoriosOrdenados, capacidadeEquipes, irPara, contextoPrevisao, apiStatus } = usePulso();
 
   const semanaAlvo = formatSemana(contextoPrevisao.alvoCod);
 
   const top3 = territoriosOrdenados.slice(0, 3);
   const restante = territoriosOrdenados.slice(3);
+
+  if (apiStatus?.error) {
+    return (
+      <div className="tela">
+        <div className="card">Não foi possível carregar as prioridades: {apiStatus.error}</div>
+      </div>
+    );
+  }
+
+  if (apiStatus?.loading && territoriosOrdenados.length === 0) {
+    return (
+      <div className="tela">
+        <div className="card">Carregando prioridades…</div>
+      </div>
+    );
+  }
 
   return (
     <div className="tela">
