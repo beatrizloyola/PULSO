@@ -1,7 +1,7 @@
 {
   "us": "US39",
-  "gerado_em": "2026-12-09T23:38:51+00:00",
-  "git_sha": "d1293bb",
+  "gerado_em": "2026-12-10T02:53:52+00:00",
+  "git_sha": "fd94e1f",
   "esperado": {
     "modelo": "NB2 com offset log(população), features da US24 e efeitos fixos de DS e perfil (US21)",
     "features": [
@@ -24,7 +24,7 @@
     ],
     "recalibracao": "esperado × ΣO/ΣE da temporada (compara com os pares, não com o nível da cidade)",
     "suavizacao": "Bayes empírico gama-Poisson por temporada (Marshall, 1991)",
-    "populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente"
+    "populacao": "Censo 2022 (IBGE, US08)"
   },
   "criterios": {
     "abaixo_na_temporada": "P(θ<1) >= 0.95 e razão EB <= 0.5",
@@ -35,11 +35,11 @@
   },
   "resultado": {
     "temporada_alvo_vigente": 2026,
-    "bairros_sinalizados": 11,
+    "bairros_sinalizados": 8,
     "por_hipotese": {
-      "H1": 2,
+      "H1": 1,
       "H2": 3,
-      "H3": 9
+      "H3": 6
     }
   },
   "cnes": {
@@ -201,7 +201,6 @@
     }
   },
   "pendencias": [
-    "US08: trocar a população proxy 2010 pelo Censo 2022 e reexecutar",
     "US12: confirmar com ovitrampas (vetor alto e poucos casos sustenta subnotificação)",
     "Orientador: aprovar N de temporadas, limiares e a classificação do CNES"
   ]
