@@ -80,10 +80,13 @@ posteriores seguem o mesmo caminho.
   e população do Censo 2022 agregada de setor censitário → bairro → DS (US08). Em
   modelos de contagem, a população entra como offset `log(população)` (SP-2/US24).
 - **Contexto:** Análise de Risco (consome casos de Vigilância e população de Socioterritorial).
-- **Não confundir:** **contagem de casos** (sem denominador). Enquanto a US08 não
-  chega, SP-4, SP-5, US20 e o modelo atual usam contagem, que favorece bairros
-  populosos. Uma tela que mostre contagem não deve rotulá-la como incidência.
-- **Status:** definido, a implementar (US08).
+- **Não confundir:** **contagem de casos** (sem denominador). SP-4, SP-5, US20 e
+  o modelo de previsão atual usam contagem, que favorece bairros populosos; uma
+  tela que mostre contagem não deve rotulá-la como incidência.
+- **Status:** população/densidade do Censo 2022 disponíveis por bairro e DS
+  (US08 — `app/services/censo.py`, [cartão de dados](data-cards/censo_2022.md));
+  o cálculo de incidência em si (casos ÷ população) ainda não está implementado
+  em nenhum endpoint ou notebook.
 
 ### Canal endêmico
 
@@ -212,7 +215,10 @@ ou DS. Contexto: Território.
 ### Setor censitário
 
 Menor unidade do Censo 2022 (IBGE). Serve apenas para agregar população e
-densidade até o bairro (US08). Em `TerritorioId`, `setor_censitario` é opcional até lá.
+densidade até o bairro (US08). A agregação setor → bairro é a oficial do
+próprio IBGE (tabela "Agregados por Bairro"); o PULSO não lê setores
+individualmente, por isso `TerritorioId.setor_censitario` continua opcional e
+sem uso no código — a granularidade de setor não chega a ser representada.
 
 ### Caso provável
 
