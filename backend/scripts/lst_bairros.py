@@ -1,4 +1,4 @@
-"""Tabela de temperatura e cobertura dos bairros nas passagens de 2023."""
+"""Tabela anual de temperatura e cobertura dos bairros por passagem."""
 
 import argparse
 import csv
@@ -16,10 +16,11 @@ def main():
     parser.add_argument("geojson", type=Path)
     parser.add_argument("saida_csv", type=Path)
     parser.add_argument("--data", help="Selecionar apenas uma passagem (AAAA-MM-DD)")
+    parser.add_argument("--ano", type=int, default=2023)
     args = parser.parse_args()
     with rasterio.Env(**GDAL):
         bbox, grade, cidade, bairros = territorios_esig(args.geojson)
-    grupos = passagens(bbox)
+    grupos = passagens(bbox, args.ano)
     itens = sorted((item for item in grupos.items() if not args.data or item[0][1] == args.data),
                    key=lambda item: item[0][1])
     if not itens:

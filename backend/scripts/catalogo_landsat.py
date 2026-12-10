@@ -1,4 +1,4 @@
-"""Seleciona passagens Landsat para o piloto de Boa Viagem em 2023."""
+"""Seleciona passagens Landsat nas janelas seca e chuvosa do Recife."""
 
 from collections import defaultdict
 
@@ -20,7 +20,7 @@ def consultar(url, params=None):
         return resposta.json()
 
 
-def passagens(bbox):
+def passagens(bbox, ano=2023):
     """Agrupa cenas do mesmo dia para não contar duas vezes uma sobreposição."""
     grupos = defaultdict(list)
     vistos = set()
@@ -29,7 +29,7 @@ def passagens(bbox):
         params = {
             "collections": "landsat-c2-l2",
             "bbox": ",".join(map(str, bbox)),
-            "datetime": f"2023-{inicio}T00:00:00Z/2023-{fim}T23:59:59Z",
+            "datetime": f"{ano}-{inicio}T00:00:00Z/{ano}-{fim}T23:59:59Z",
             "limit": 100,
         }
         while url:
