@@ -3,10 +3,21 @@
 from collections import defaultdict
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 BUSCA = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 JANELAS = {"chuvosa": ("04-01", "07-31"), "seca": ("09-01", "12-31")}
+
+
+def consultar(url, params=None):
+    tentativas = Retry(total=4, backoff_factor=2, status_forcelist=[429, 502, 503, 504])
+    with requests.Session() as sessao:
+        sessao.mount("https://", HTTPAdapter(max_retries=tentativas))
+        resposta = sessao.get(url, params=params, timeout=60)
+        resposta.raise_for_status()
+        return resposta.json()
 
 
 def passagens(bbox):
@@ -22,9 +33,7 @@ def passagens(bbox):
             "limit": 100,
         }
         while url:
-            resposta = requests.get(url, params=params, timeout=60)
-            resposta.raise_for_status()
-            pagina = resposta.json()
+            pagina = consultar(url, params)
             for cena in pagina["features"]:
                 p = cena["properties"]
                 if (p["platform"] in {"landsat-8", "landsat-9"}
@@ -39,9 +48,4 @@ def passagens(bbox):
 
 def token_landsat():
     """Uma autorização de leitura cobre todos os rasters do contêiner."""
-    resposta = requests.get(
-        "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsateuwest/landsat-c2",
-        timeout=60,
-    )
-    resposta.raise_for_status()
-    return resposta.json()["token"]
+    return consultar("https://planetarycomputer.microsoft.com/api/sas/v1/token/landsateuwest/landsat-c2")["token"]
