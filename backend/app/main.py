@@ -1,4 +1,5 @@
 import json
+import os
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -6,8 +7,11 @@ from flask_cors import CORS
 from app import config
 from app.services import model as model_svc
 from app.services import forecast_serving, data_sync, socioterritorial
-from app.shared.territorio import todos_territorios
+from app.services.data_fetch import ensure_all_data_files
+from app.shared.territorio import normalizar_nome_bairro, todos_territorios
 
+# Garante que os dados estáticos (geojson/csv do R2) existem antes de ler.
+ensure_all_data_files()
 
 # Carregar GeoJSON dos bairros do ESIG (polígonos reais) em memória no startup
 GEOJSON_BAIRROS = None
@@ -21,7 +25,13 @@ else:
     print("   ⚠️  GeoJSON bairros_esig não encontrado para mapa.")
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:5173", "http://127.0.0.1:5173"])
+_default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://sistemapulso.up.railway.app",
+]
+_extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+CORS(app, origins=_default_origins + _extra_origins)
 
 # Startup
 print("🚀 [PULSO Backend] Iniciando...")
@@ -324,7 +334,10 @@ def risco_distritos():
         grupo = grupos.get(ds, df_features.iloc[0:0])
         casos_previstos = round(float(grupo["casos_previstos"].sum()), 1) if not grupo.empty else 0.0
         score_ds = float(grupo["score"].mean()) if not grupo.empty else 0.0
-        nivel_risco = model_svc.classificar_prioridade(score_ds)["chave"]
+        # {chave, rotulo} completo, igual a /prioridade — não só a chave: o
+        # frontend não deve reinventar a tradução chave->rótulo (já existe
+        # em model_svc/BadgeClassificacao).
+        nivel_risco = model_svc.classificar_prioridade(score_ds)
 
         top_bairros = grupo.sort_values(
             ["casos_previstos", "score", "bairro_nome"],
@@ -356,7 +369,12 @@ def risco_distritos():
         "horizonte": meta["horizonte"],
         "modelo_status": "mock_agregado",
         "cobertura_dados": {
-            "semanas_consolidadas": True,
+            # Defasagem real do SINAN (mesma checagem usada em /prioridade), não
+            # um valor fixo: US31 pede aviso de defasagem, não só a lista de fontes.
+            "semanas_consolidadas": not meta["dados"]["desatualizados"],
+            "desatualizados": meta["dados"]["desatualizados"],
+            "avisos": meta["dados"]["avisos"],
+            "coletado_em": meta["dados"]["coletado_em"],
             "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"],
             "fontes_ausentes": ["Censo2022", "Ovitrampas", "Compesa"],
         },

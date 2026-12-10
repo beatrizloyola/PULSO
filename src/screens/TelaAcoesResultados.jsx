@@ -10,19 +10,23 @@ function formatarTimestamp(iso) {
   });
 }
 
-const KPIS = [
-  { valor: "4h", rotulo: "Tempo entre sinal e decisão", destaque: false },
-  { valor: "17h", rotulo: "Tempo entre decisão e intervenção", destaque: false },
-  { valor: "21h", rotulo: "Tempo total entre sinal de risco e intervenção", destaque: true },
-];
-
 export default function TelaAcoesResultados() {
   const { decisoes } = usePulso();
+
+  const totalDecisoes = decisoes.length;
+  const emAcompanhamento = decisoes.filter((d) => !d.resolvida).length;
+  const concluidas = decisoes.filter((d) => d.resolvida).length;
+
+  const kpis = [
+    { valor: totalDecisoes, rotulo: "Decisões registradas", destaque: true },
+    { valor: emAcompanhamento, rotulo: "Em acompanhamento", destaque: false },
+    { valor: concluidas, rotulo: "Concluídas", destaque: false },
+  ];
 
   return (
     <div className="tela">
       <div className="kpis">
-        {KPIS.map((kpi) => (
+        {kpis.map((kpi) => (
           <div
             key={kpi.rotulo}
             className={`card kpi-card${kpi.destaque ? " kpi-card--destaque" : ""}`}
@@ -37,6 +41,12 @@ export default function TelaAcoesResultados() {
         <h2 className="tela__titulo" style={{ marginBottom: 12 }}>
           Decisões registradas
         </h2>
+        {totalDecisoes === 0 && (
+          <p className="tela__mensagem">
+            Nenhuma decisão registrada ainda. Registre uma decisão na tela de
+            Recomendação para que ela apareça aqui.
+          </p>
+        )}
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {decisoes.map((d) => (
             <div className="card decisao-item" key={d.id}>

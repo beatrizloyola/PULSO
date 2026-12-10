@@ -26,6 +26,29 @@ def test_sinan_dates_determine_cdc_week_and_municipality():
     assert last == date(2025, 1, 4)
 
 
+def test_sinan_filtra_por_municipio_de_residencia():
+    # Residente no Recife, notificado fora: entra. Notificado no Recife, não-residente: sai.
+    # ID_MN_RESI vazio: cai no fallback do município de notificação.
+    df = pd.DataFrame({
+        'NM_BAIRRO': ['Residente fora', 'Nao residente', 'Sem residencia'],
+        'DT_NOTIFIC': ['04/01/2025', '04/01/2025', '04/01/2025'],
+        'ID_MUNICIP': [1261160, 261160, 261160],
+        'ID_MN_RESI': [261160, 1261160, None],
+        'SEM_NOT': [202501, 202501, 202501],
+    })
+    cases, _, _ = sync.normalize_sinan(df)
+    assert cases.casos.sum() == 2
+    assert set(cases.bairro_norm) == {'RESIDENTE FORA', 'SEM RESIDENCIA'}
+
+
+def test_mascara_municipio_residencia_conta_fallback():
+    resi = pd.Series([261160, 1261160, None, ''])
+    municip = pd.Series([1261160, 261160, 261160, 1261160])
+    mask, fallback_count = sync.mascara_municipio_residencia(resi, municip)
+    assert fallback_count == 2
+    assert list(mask) == [True, False, True, False]
+
+
 def test_partial_case_week_is_not_available(monkeypatch):
     monkeypatch.setattr(sync, 'today', lambda: date(2025, 1, 4))
     # Mesmo havendo notificação no sábado atual, a semana não está fechada.

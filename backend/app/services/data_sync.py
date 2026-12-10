@@ -53,13 +53,43 @@ def atomic_json(path, value):
     temp.replace(path)
 
 
+MUNICIPIO_RECIFE = ("261160", "2611606")
+
+
+def mascara_municipio_residencia(resi, municip=None):
+    """Máscara de casos do município de RESIDÊNCIA (ID_MN_RESI).
+
+    A vigilância atribui o caso ao território de residência, não ao de
+    notificação: um não-residente atendido no Recife não deve entrar na série
+    por bairro, e um residente notificado fora do Recife deve entrar.
+
+    Quando a residência não é informada, usa o município de notificação
+    (`municip`) como fallback. Retorna (mask, fallback_count): fallback_count
+    é quantos registros usaram esse fallback por falta de ID_MN_RESI, para
+    ser reportado no data card.
+    """
+    resi_norm = resi.astype(str).str.replace(r"\.0$", "", regex=True)
+    resi_informada = resi.notna() & ~resi_norm.isin(["", "nan", "None"])
+    mask_resi = resi_informada & resi_norm.isin(MUNICIPIO_RECIFE)
+    fallback_count = int((~resi_informada).sum())
+    if municip is None:
+        return mask_resi, fallback_count
+    municip_norm = municip.astype(str).str.replace(r"\.0$", "", regex=True)
+    mask_fallback = (~resi_informada) & municip_norm.isin(MUNICIPIO_RECIFE)
+    return mask_resi | mask_fallback, fallback_count
+
+
 def normalize_sinan(df):
-    required = {"NM_BAIRRO", "DT_NOTIFIC", "ID_MUNICIP"}
-    if not required.issubset(df.columns):
+    required = {"NM_BAIRRO", "DT_NOTIFIC"}
+    if not required.issubset(df.columns) or not ({"ID_MN_RESI", "ID_MUNICIP"} & set(df.columns)):
         raise ValueError("SINAN: colunas de bairro, município ou data ausentes")
     df = df.copy()
-    municipality = df["ID_MUNICIP"].astype(str).str.replace(r"\.0$", "", regex=True)
-    df = df[municipality.isin(["261160", "2611606"])]
+    resi = df["ID_MN_RESI"] if "ID_MN_RESI" in df.columns else pd.Series(pd.NA, index=df.index)
+    municip = df["ID_MUNICIP"] if "ID_MUNICIP" in df.columns else None
+    mask, fallback_count = mascara_municipio_residencia(resi, municip)
+    if fallback_count:
+        log.warning("SINAN: %d registros sem ID_MN_RESI; usando ID_MUNICIP como fallback", fallback_count)
+    df = df[mask]
     dates = pd.to_datetime(df["DT_NOTIFIC"], format="%d/%m/%Y", errors="coerce")
     if dates.isna().any() or df.empty:
         raise ValueError("SINAN: datas inválidas ou nenhuma notificação de Recife")
@@ -109,14 +139,7 @@ def eligible_weeks(weather, case_weeks):
     return eligible
 
 
-def download_temperatures(session, start, end):
-    response = session.get(config.OPENMETEO_ARCHIVE_URL, params={
-        "latitude": config.RECIFE_LAT, "longitude": config.RECIFE_LON,
-        "start_date": start.isoformat(), "end_date": end.isoformat(),
-        "daily": "temperature_2m_mean,temperature_2m_max", "timezone": "America/Recife",
-    }, timeout=(10, 60))
-    response.raise_for_status()
-    payload = response.json()
+def parse_temperatures(payload, start, end):
     daily = payload["daily"]
     df = pd.DataFrame({"data": daily["time"], "temp_media": daily["temperature_2m_mean"],
                        "temp_max": daily["temperature_2m_max"]})
@@ -127,7 +150,18 @@ def download_temperatures(session, start, end):
         df[col] = pd.to_numeric(df[col], errors="raise")
         if not df[col].dropna().between(-20, 60).all():
             raise ValueError("Temperatura: valor fora do intervalo válido")
-    return df, payload
+    return df
+
+
+def download_temperatures(session, start, end):
+    response = session.get(config.OPENMETEO_ARCHIVE_URL, params={
+        "latitude": config.RECIFE_LAT, "longitude": config.RECIFE_LON,
+        "start_date": start.isoformat(), "end_date": end.isoformat(),
+        "daily": "temperature_2m_mean,temperature_2m_max", "timezone": "America/Recife",
+    }, timeout=(10, 60))
+    response.raise_for_status()
+    payload = response.json()
+    return parse_temperatures(payload, start, end), payload
 
 
 def discover_resources(package):

@@ -1,0 +1,212 @@
+{
+  "gerado_em": "2026-12-08T12:07:24.611420+00:00",
+  "git_sha": "55c219c",
+  "metodo": "Ward sobre proxies territoriais padronizados; k por silhouette e estabilidade bootstrap (ARI); critérios de admissibilidade ex-ante",
+  "fonte_casos": "US04 SINAN 2016-2025 (casos não descartados)",
+  "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
+  "regra_populacao": "população da UDH dividida igualmente entre seus bairros",
+  "ano_populacao": 2010,
+  "anos_validacao": [
+    2024,
+    2025
+  ],
+  "variaveis": [
+    "vulnerabilidade_score",
+    "log_zeis",
+    "log_area"
+  ],
+  "n_bairros": 94,
+  "bootstrap": {
+    "n": 30,
+    "seed": 42,
+    "k_max_com_ari": 5
+  },
+  "criterios": {
+    "menor_cluster_min": 10,
+    "ari_p05_min": 0.4,
+    "escolha": "maior silhouette entre os k admissíveis"
+  },
+  "k_escolhido": 3,
+  "k_admissiveis": [
+    3
+  ],
+  "silhouette": 0.468,
+  "ari_p05": 0.509,
+  "tamanhos": [
+    26,
+    49,
+    19
+  ],
+  "perfis": [
+    {
+      "perfil": 1,
+      "perfil_nome": "Perfil 1 — muito ZEIS / território extenso",
+      "n": 26,
+      "casos_medios": 86.98,
+      "casos_por_km2": 26.85,
+      "incidencia_media_100k": 5.35,
+      "vulnerabilidade": 90.03,
+      "zeis_ha": 54.66,
+      "area_km2": 5.36,
+      "share_ZEIS": 0.96
+    },
+    {
+      "perfil": 2,
+      "perfil_nome": "Perfil 2 — ZEIS residual / intermediário",
+      "n": 19,
+      "casos_medios": 42.0,
+      "casos_por_km2": 25.83,
+      "incidencia_media_100k": 4.47,
+      "vulnerabilidade": 63.42,
+      "zeis_ha": 2.96,
+      "area_km2": 1.87,
+      "share_ZEIS": 0.89
+    },
+    {
+      "perfil": 3,
+      "perfil_nome": "Perfil 3 — sem ZEIS / território compacto",
+      "n": 49,
+      "casos_medios": 21.53,
+      "casos_por_km2": 28.19,
+      "incidencia_media_100k": 4.03,
+      "vulnerabilidade": 25.0,
+      "zeis_ha": 0.0,
+      "area_km2": 0.92,
+      "share_ZEIS": 0.0
+    }
+  ],
+  "validacao_externa": [
+    {
+      "metrica": "incidencia_media_100k",
+      "H": 6.342279347507997,
+      "p": 0.041955754773299804,
+      "n_minimo": 19
+    },
+    {
+      "metrica": "casos_por_km2",
+      "H": 0.45763312456477934,
+      "p": 0.7954744401380113,
+      "n_minimo": 19
+    }
+  ],
+  "sensibilidade": [
+    {
+      "especificacao": "territorial (primário)",
+      "variaveis": "vulnerabilidade_score + log_zeis + log_area",
+      "silhouette": 0.468,
+      "menor_cluster": 19,
+      "tamanhos": [
+        26,
+        49,
+        19
+      ]
+    },
+    {
+      "especificacao": "+ histórico de surto",
+      "variaveis": "vulnerabilidade_score + log_zeis + log_area + historico_alto",
+      "silhouette": 0.584,
+      "menor_cluster": 10,
+      "tamanhos": [
+        25,
+        59,
+        10
+      ]
+    },
+    {
+      "especificacao": "+ casos médios (circular)",
+      "variaveis": "vulnerabilidade_score + log_zeis + log_area + log_casos",
+      "silhouette": 0.408,
+      "menor_cluster": 10,
+      "tamanhos": [
+        59,
+        25,
+        10
+      ]
+    },
+    {
+      "especificacao": "+ IDH 2010 (US09)",
+      "variaveis": "vulnerabilidade_score + log_zeis + log_area + idh",
+      "silhouette": 0.417,
+      "menor_cluster": 25,
+      "tamanhos": [
+        40,
+        29,
+        25
+      ]
+    }
+  ],
+  "cobertura": {
+    "casos_por_ano": {
+      "2024": 2604,
+      "2025": 5625
+    },
+    "bairros_com_casos": 93,
+    "bairros_sem_casos_no_periodo": [
+      "PAU FERRO"
+    ],
+    "incidencia_media_100k": {
+      "min": 0.0,
+      "max": 14.0514
+    }
+  },
+  "pendencias": [
+    {
+      "id": "US08",
+      "descricao": "População oficial (Censo 2022)",
+      "impacto": "população é proxy 2010 do Atlas; incidência e casos/km², e portanto a validação externa, mudam quando a US08 chegar"
+    },
+    {
+      "id": "US18",
+      "descricao": "Correlação transversal e VIF (densidade, IDH, LST, intermitência)",
+      "impacto": "variáveis territoriais adicionais podem mudar o k e os nomes"
+    },
+    {
+      "id": "US19",
+      "descricao": "Seleção de variáveis aprovada pelo orientador",
+      "impacto": "a lista de proxies ainda não passou pela aprovação do M2"
+    },
+    {
+      "id": "US22",
+      "descricao": "Alto risco por canal endêmico",
+      "impacto": "a validação usa incidência observada, não o rótulo de alto risco"
+    },
+    {
+      "id": "US23",
+      "descricao": "Baselines (persistência e sazonal ingênuo)",
+      "impacto": "os perfis ainda não foram comparados com baselines preditivos"
+    }
+  ],
+  "limitacoes": [
+    "Três proxies territoriais, dois quase discretos (vulnerabilidade e ZEIS): o silhouette moderado reflete isso.",
+    "vulnerabilidade_score e log_zeis são quase a mesma variável; na prática há dois eixos, ZEIS e área.",
+    "Nomes de perfil descrevem proxies territoriais, não risco final.",
+    "k=3 está condicionado aos dados atuais; revisar na S2 com US08/US11/US13.",
+    "Cluster ecológico de bairros; não vale para indivíduos (MAUP)."
+  ],
+  "geometria": {
+    "fonte": "bairros_esig.geojson",
+    "crs_saida": "EPSG:4326",
+    "simplificacao_m": 10.0
+  },
+  "bibliotecas": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3",
+    "scikit-learn": "1.5.2",
+    "scipy": "1.14.1",
+    "geopandas": "1.0.1",
+    "matplotlib": "3.9.2"
+  },
+  "saidas": [
+    "us21_bairros.csv",
+    "us21_dendrograma.png",
+    "us21_escolha_k.csv",
+    "us21_mapa_perfis.png",
+    "us21_meta.json",
+    "us21_perfis.csv",
+    "us21_perfis_bairros.geojson",
+    "us21_sensibilidade.csv",
+    "us21_silhouette_clusters.png",
+    "us21_silhouette_por_k.png",
+    "us21_validacao_externa.csv"
+  ]
+}

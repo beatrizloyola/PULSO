@@ -58,14 +58,26 @@ const SETORES = [
 ];
 
 export default function TelaRecomendacao() {
-  const { territoriosOrdenados, territorioSelecionado, capacidadeEquipes, irPara } = usePulso();
+  const { territoriosOrdenados, territorioSelecionado, capacidadeEquipes, irPara, apiStatus } = usePulso();
   const territorio =
     territoriosOrdenados.find((t) => t.nome?.toUpperCase() === territorioSelecionado?.toUpperCase()) ??
     territoriosOrdenados[0];
 
   const [acoesSelecionadas, setAcoesSelecionadas] = useState(new Set());
 
-  if (!territorio) return null;
+  if (!territorio) {
+    return (
+      <div className="tela">
+        <div className="card">
+          {apiStatus?.error
+            ? `Não foi possível carregar a recomendação: ${apiStatus.error}`
+            : apiStatus?.loading
+            ? "Carregando recomendação…"
+            : "Nenhum território disponível para exibir."}
+        </div>
+      </div>
+    );
+  }
 
   const acoesDisponiveis = ACOES_POR_TERRITORIO[territorio.classificacao?.chave || "baixo"];
 

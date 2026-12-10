@@ -269,6 +269,19 @@
   align-items: center;
 }
 
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.badge--baixo { background: var(--baixo-bg); color: var(--baixo); }
+.badge--moderado { background: var(--moderado-bg); color: var(--moderado); }
+.badge--alto { background: var(--alto-bg); color: var(--alto); }
+.badge--critico { background: var(--critico-bg); color: var(--critico); }
+
 .badge-confianca {
   font-size: 12px;
   font-weight: 600;
@@ -731,6 +744,84 @@
   z-index: 1000;
   font-size: 11px;
   min-width: 120px;
+}
+
+.mapa-alternar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- Painel do Distrito Sanitário (US31) ---------- */
+.mapa-painel-distrito {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  width: 260px;
+  max-height: calc(100% - 68px);
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 8px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  font-size: 12px;
+}
+
+.painel-distrito__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.painel-distrito__fechar {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.painel-distrito__secao-titulo {
+  font-weight: 600;
+  margin: 10px 0 4px;
+}
+
+.painel-distrito__fator {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.painel-distrito__aviso {
+  background: var(--moderado-bg);
+  color: var(--moderado);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.painel-distrito__aviso--ok {
+  background: var(--baixo-bg);
+  color: var(--baixo);
+}
+
+.painel-distrito__fontes-ausentes {
+  color: var(--text-secondary);
+  font-size: 11px;
+  margin-top: 8px;
 }
 
 .legenda-titulo {

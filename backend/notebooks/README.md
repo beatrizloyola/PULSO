@@ -1,9 +1,11 @@
-# Notebooks de análise — spikes SP-2, SP-4 e SP-5
+# Notebooks e scripts de análise — SP-2, SP-4, SP-5, US20, US21 e US24
 
-Esta pasta guarda os notebooks dos spikes do Squad Inteligência. Eles **não**
-fazem parte do runtime da API nem do CI de ML: dependem de `statsmodels` e do
-stack geoespacial (`geopandas`, `libpysal`, `esda`), que não são instalados em
-produção.
+Esta pasta guarda os notebooks dos spikes, o módulo `hotspots.py` da US20, a
+base compartilhada `analise_bairro.py` + `perfis.py` da US21 e o painel/harness
+`glm_contagem.py` da US24, do Squad Inteligência. Eles **não** fazem parte do
+runtime da API nem do CI de ML: dependem de `statsmodels` e do stack geoespacial
+(`geopandas`, `libpysal`, `esda`), que não são instalados em produção. A US24
+também usa `mlflow` para registrar o run.
 
 ## Ambiente
 
@@ -29,7 +31,8 @@ python -m ipykernel install --user --name pulso-analise --display-name "Pulso an
 
 ## Antes de abrir os notebooks
 
-O painel versionado (US14) é a entrada de todos os spikes. Gere-o uma vez:
+O painel versionado (US14) é a entrada dos spikes SP-2, SP-4 e SP-5 e da
+sensibilidade de fonte da US20. Gere-o uma vez:
 
 ```bash
 cd backend
@@ -39,6 +42,11 @@ python scripts/gerar_painel.py
 Saída esperada: `app/data/painel/painel_bairro_se.csv` e `painel_ds_se.csv`
 (ignorados pelo git). Se o arquivo não existir, os notebooks falham com uma
 mensagem pedindo esse comando.
+
+A US20 **primária** não depende do painel: ela usa a série US04 versionada em
+`app/data/sinan_bairro_se_2016_2025.csv`. Sem o painel, o script gera tudo,
+exceto `us20_sensibilidade_fonte.csv`, e avisa no log. A US21 e a US24 também
+usam a US04 e não precisam do painel.
 
 ## Executar
 
@@ -51,11 +59,14 @@ jupyter nbconvert --to notebook --execute --inplace \
   notebooks/sp2_glm_contagem.ipynb
 ```
 
-| Notebook | Spike | Saídas principais |
+| Arquivo | Spike/História | Saídas principais |
 |---|---|---|
 | `sp2_glm_contagem.ipynb` | GLM Poisson vs binomial negativa + offset | comparação de modelos, IRR, validação temporal |
-| `sp4_moran_lisa.ipynb` | Moran global + LISA | mapa LISA, GeoJSON classificado, diagrama de Moran |
+| `sp4_moran_lisa.ipynb` | Moran global + LISA (2024) | mapa LISA, GeoJSON classificado, diagrama de Moran |
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
+| `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
+| `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
+| `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
 
 > **Escopo por branch:** os notebooks são entregues em branches separadas
 > (`feature/sp2-glm-contagem`, `feature/sp4-moran-lisa` e `feature/sp5-clusters-k`).
@@ -64,6 +75,69 @@ jupyter nbconvert --to notebook --execute --inplace \
 
 Figuras, tabelas e GeoJSON vão para `notebooks/saidas/`. Os resumos de 1 página
 ficam em [`docs/spikes/`](../../docs/spikes/).
+
+## US20 — hotspots por temporada
+
+O script `scripts/gerar_hotspots.py` lê a série US04, roda Moran global + LISA
+por temporada e grava os artefatos `us20_*` em `notebooks/saidas/`:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_hotspots.py
+# ou só algumas temporadas:
+python scripts/gerar_hotspots.py --temporadas 2024,2025 --permutacoes 999
+```
+
+O padrão é 2016–2025, Queen linha-padronizada, 999 permutações e seed 42. A
+sensibilidade de fonte roda US04 × painel em 2024–2025 e só é gerada se o painel
+existir. Um workflow opcional (follow-up) rodaria os testes
+espaciais com `requirements-analysis.txt`. Resumo e decisões em
+[`docs/spikes/US20-hotspots-por-temporada.md`](../../docs/spikes/US20-hotspots-por-temporada.md).
+
+## US21 — perfis territoriais
+
+O script `scripts/gerar_perfis.py` lê a série US04 e a geometria, monta a base
+por bairro (`analise_bairro.montar_painel_semanal`), roda Ward com k escolhido
+por silhouette + bootstrap e grava os artefatos `us21_*` em `notebooks/saidas/`:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_perfis.py
+# ou com mais reamostragens:
+python scripts/gerar_perfis.py --n-bootstrap 100
+```
+
+O padrão é k=2..8, 30 reamostragens de bootstrap e seed 42. Casos e incidência
+ficam fora da clusterização e entram só na validação externa (Kruskal-Wallis).
+A população é o **proxy 2010** do Atlas enquanto a US08 não chega: a incidência
+e os casos/km² serão recalculados automaticamente quando o denominador mudar.
+Resumo e handoff para a US30 em
+[`docs/spikes/US21-perfis-territoriais.md`](../../docs/spikes/US21-perfis-territoriais.md).
+
+## US24 — GLM binomial negativa
+
+O script `scripts/gerar_glm.py` lê a série US04, monta o painel com as features
+do SP-2 (`chuva_lag2`, `chuva_roll4`, `temp_media`, `sin_woy`, `cos_woy`) e o
+offset `log(população)`, ajusta Poisson e NB2 e roda o rolling-origin por
+temporada com baselines. Grava os artefatos `us24_*` em `notebooks/saidas/`:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_glm.py
+# smoke test sem MLflow, só 2025:
+python scripts/gerar_glm.py --temporadas 2025 --sem-mlflow --saida /tmp/us24
+```
+
+O padrão cobre 2016–2025 com 9 folds (2017–2025), treino só em temporadas
+anteriores e purga (`semana_treino_max < semana_teste_min`). O run é registrado
+no experimento `pulso-glm-contagem` do `backend/mlflow.db` (gitignored). O
+modelo é **explicativo/nowcast** de uma semana: a NB2 bate o Poisson em AIC, mas
+perde da persistência em todos os folds, então **não** é promovido para serving
+(US26). Resumo e handoff em
+[`docs/spikes/US24-glm-binomial-negativa.md`](../../docs/spikes/US24-glm-binomial-negativa.md).
 
 ## População (opção A)
 
@@ -74,10 +148,17 @@ Enquanto a US08 (Censo 2022) não chega, `_comum.carregar_populacao()` devolve
 - SP-4: o LISA roda sobre casos; o padrão espacial é o mesmo de uma taxa com
   denominador constante, mas bairros populosos são favorecidos.
 - SP-5: não há densidade; usamos área como proxy.
+- US20: o LISA roda sobre casos; a classificação HH/LL é invariante a um
+  denominador constante, mas a leitura de risco por bairro não é.
+- US21: a população vem do proxy 2010 (`carregar_populacao_proxy`) e entra na
+  incidência e nos casos/km²; é o único ponto a trocar quando a US08 chegar.
+- US24: o offset é `log(população proxy 2010)`; a taxa e os coeficientes serão
+  recalculados quando o denominador oficial chegar.
 
 Quando a tabela oficial existir, troque **apenas** a implementação de
-`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`).
-Nenhuma fórmula dos notebooks muda. Reexecute os três notebooks e atualize os
+`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`) e a
+de `analise_bairro.carregar_populacao_proxy()`. Nenhuma fórmula dos notebooks
+muda. Reexecute os três notebooks, a US20, a US21 e a US24, e atualize os
 resumos.
 
 ## Regras
@@ -85,4 +166,10 @@ resumos.
 - Não mover `app/services/forecaster.py` nem o pickle do modelo por causa dos
   notebooks.
 - Não adicionar essas dependências ao `requirements.txt` de produção/CI.
+- A US20 lê a série US04 versionada; ela não altera o painel nem o pipeline de
+  produção.
+- A US21 lê US04, a geometria e a população proxy, e grava apenas em
+  `notebooks/saidas/`; não altera o painel nem o pipeline de produção.
+- A US24 lê US04, clima e população proxy, e grava em `notebooks/saidas/` e no
+  MLflow local; não promove modelo nem altera o serving.
 - Dados brutos não entram no git; `notebooks/saidas/` e os resumos entram.

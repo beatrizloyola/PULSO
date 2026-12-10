@@ -49,10 +49,17 @@ def test_risco_distritos_contrato_padrao(client):
     cobertura = data["cobertura_dados"]
     assert set(cobertura.keys()) == {
         "semanas_consolidadas",
+        "desatualizados",
+        "avisos",
+        "coletado_em",
         "fontes_disponiveis",
         "fontes_ausentes",
     }
-    assert cobertura["semanas_consolidadas"] is True
+    # CSV versionado no ambiente de teste não é uma coleta recente (test_forecast.py).
+    assert cobertura["desatualizados"] is True
+    assert cobertura["semanas_consolidadas"] is False
+    assert cobertura["coletado_em"] is None
+    assert isinstance(cobertura["avisos"], list) and cobertura["avisos"]
     assert cobertura["fontes_disponiveis"] == ["SINAN", "APAC", "Open-Meteo"]
     assert cobertura["fontes_ausentes"] == ["Censo2022", "Ovitrampas", "Compesa"]
 
@@ -71,7 +78,9 @@ def test_risco_distritos_contrato_padrao(client):
             "fatores",
         }
         assert distrito["rpa"].startswith("RPA ")
-        assert distrito["nivel_risco"] in NIVEIS_VALIDOS
+        assert set(distrito["nivel_risco"].keys()) == {"chave", "rotulo"}
+        assert distrito["nivel_risco"]["chave"] in NIVEIS_VALIDOS
+        assert distrito["nivel_risco"]["rotulo"]
         assert distrito["incidencia_prevista"] is None
         assert isinstance(distrito["casos_previstos"], (int, float))
         assert distrito["casos_previstos"] >= 0

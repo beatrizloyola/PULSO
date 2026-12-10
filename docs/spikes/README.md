@@ -1,14 +1,23 @@
 # Spikes — Inteligência
 
-Resumos de 1 página dos spikes do Squad Inteligência, para a sessão com o
-orientador. Cada resumo aponta para o notebook executável e para as saídas em
-`backend/notebooks/saidas/`.
+Resumos de 1 página dos spikes e das histórias US20, US21 e US24 do Squad
+Inteligência, para a sessão com o orientador. Cada resumo aponta para o
+notebook/script executável e para as saídas em `backend/notebooks/saidas/`.
 
-| Spike | Tema | Sprint | Status | Resumo |
+| Spike/História | Tema | Sprint | Status | Resumo |
 |---|---|---|---|---|
 | **SP-2** | Modelos de contagem: Poisson vs binomial negativa, offset | S0 | ✅ concluído | [SP-2-modelos-contagem.md](SP-2-modelos-contagem.md) |
 | **SP-4** | Estatística espacial: Moran global e LISA | S1 | ✅ concluído | [SP-4-estatistica-espacial.md](SP-4-estatistica-espacial.md) |
 | **SP-5** | Clusterização e escolha de k | S1 | ✅ concluído | [SP-5-clusterizacao-k.md](SP-5-clusterizacao-k.md) |
+| **US20** | Hotspots LISA por temporada (operacionaliza o SP-4) | S2 | ✅ concluído | [US20-hotspots-por-temporada.md](US20-hotspots-por-temporada.md) |
+| **US21** | Perfis territoriais por bairro (operacionaliza o SP-5) | S2 | ✅ concluído (v1) | [US21-perfis-territoriais.md](US21-perfis-territoriais.md) |
+| **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
+
+> **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
+> temporadas (2016–2025), GeoJSON por temporada e sensibilidades de fonte e pesos.
+> **US21** operacionaliza o SP-5 com a população proxy 2010, validação em
+> incidência e handoff para a US30. **US24** operacionaliza o SP-2 e o SP-3 com a
+> US04 2016–2025, rolling-origin por temporada e run no MLflow.
 
 ## Como reproduzir
 
@@ -22,32 +31,50 @@ python scripts/gerar_painel.py
 jupyter nbconvert --to notebook --execute --inplace \
   --ExecutePreprocessor.kernel_name=pulso-analise \
   notebooks/sp2_glm_contagem.ipynb notebooks/sp4_moran_lisa.ipynb notebooks/sp5_clusters_k.ipynb
+
+# US20 — hotspots por temporada (script, não notebook)
+python scripts/gerar_hotspots.py
+
+# US21 — perfis territoriais dos bairros (script, não notebook)
+python scripts/gerar_perfis.py
+
+# US24 — GLM binomial negativa com offset (script, não notebook)
+python scripts/gerar_glm.py
 ```
 
 Detalhes em [`backend/notebooks/README.md`](../../backend/notebooks/README.md).
+A sensibilidade de fonte da US20 usa o painel; sem ele, o script avisa e pula
+essa tabela.
 
-## Decisões que os três spikes destravam
+## Decisões que os spikes e as histórias destravam
 
-- **US24 (GLM binomial negativa):** NB2 com offset `log(população)` é o modelo
-  interpretável; o Poisson não serve (dispersão 5,87).
-- **US20 (hotspots LISA):** Moran global + LISA (Queen, 999 permutações); 10 HH
-  em 2024, concentrados nos DS 4, 5, 6 e 8.
+- **US24 (GLM binomial negativa):** NB2 com offset `log(população)` é a família
+  adequada (Poisson tem dispersão 5,83; a NB2 reduz o AIC em 40%). A NB2 bate o
+  Poisson em 8 de 9 folds, mas **perde da persistência em todos** — é modelo
+  explicativo/nowcast, e a persistência é o gate da US26.
+- **US20 (hotspots LISA):** Moran global + LISA (Queen, 999 permutações) por
+  temporada, 2016–2025, com a US04 (casos não descartados); núcleo persistente
+  sob Queen em Ibura, Imbiribeira e Jordão; BH conservador e sensível à fonte/pesos.
 - **US21 (perfis territoriais):** Ward com k=3 é o único admissível com os
-  proxies atuais; reexecutar com IDH, densidade, intermitência e LST.
+  proxies atuais; os perfis diferem em incidência (p = 0,042), não em casos/km²
+  (p = 0,795); reexecutar com US08, US11, US13 e US19.
 
-## Pendências que afetam os três
+## Pendências que afetam as análises
 
 | Pendência | História | Efeito |
 |---|---|---|
-| População por bairro | US08 | offset do SP-2, incidência do SP-4, densidade do SP-5 |
-| IDH | US09 | variável do SP-5 / US21 |
+| População por bairro | US08 | offset do SP-2 e da US24, incidência do SP-4 e da US20, densidade do SP-5 |
+| IDH | US09 | variável do SP-5; sensibilidade da US21 |
 | Intermitência de água | US13 | variável do SP-5 / US21 |
 | LST / ilhas de calor | US11 | variável do SP-5 / US21 |
-| Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos |
-| Histórico SINAN 2016+ | US04 | validação temporal do SP-2 / US26 |
+| Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos (a US20 usa notificação) |
+| Integração do histórico SINAN ao painel | US14 | a US20 e a US24 já usam a série 2016–2025; SP-2/SP-3 ainda no painel 2024–25 |
+| Canal endêmico e limiares | US22/US23 | avaliação da US24 é MAE/RMSE; limiares entram depois |
+| Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
+| DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 
-Enquanto a US08 não chega, os três resultados são **preliminares** e estão
-rotulados como tal nos resumos.
+Enquanto a US08 não chega, os resultados das análises (SP-2, SP-4, SP-5, US20,
+US21 e US24) são **preliminares** e estão rotulados como tal nos resumos.
 
 > O plano canônico continua em [`docs/Plano de ação PULSO (Scrum + DDD).md`](<../Plano de ação PULSO (Scrum + DDD).md>).
 > O link `docs/PLANEJAMENTO.md` citado nos cartões do Linear ainda não existe no

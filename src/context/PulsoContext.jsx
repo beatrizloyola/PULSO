@@ -4,24 +4,13 @@ import { SEMANA_PADRAO, HORIZONTE_PADRAO } from "../config";
 
 const PulsoContext = createContext(null);
 
-const DECISAO_SEED = {
-  id: "seed-ibura",
-  territorio: "Ibura",
-  prioridadeNoMomento: 94,
-  prioridadeAtual: 61,
-  decisao: "Aprovar recomendação",
-  observacao: "Inspeção e tratamento de focos realizados nos setores prioritários.",
-  timestamp: new Date("2026-06-18T09:12:00").toISOString(),
-  resolvida: true,
-};
-
 export function PulsoProvider({ children }) {
   const [capacidadeEquipes, setCapacidadeEquipes] = useState(6);
   const [semanaSelecionada, setSemanaSelecionada] = useState(SEMANA_PADRAO);
   const [horizonteSelecionado, setHorizonteSelecionado] = useState(HORIZONTE_PADRAO);
   const [contextoPrevisao, setContextoPrevisao] = useState({ referenciaCod: null, alvoCod: null });
   const [territorioSelecionado, setTerritorioSelecionado] = useState(null);
-  const [decisoes, setDecisoes] = useState([DECISAO_SEED]);
+  const [decisoes, setDecisoes] = useState([]);
   const [telaAtiva, setTelaAtiva] = useState("visao-geral");
   const [territoriosOrdenados, setTerritoriosOrdenados] = useState([]);
   const [apiStatus, setApiStatus] = useState({ loading: true, error: null });
@@ -48,6 +37,7 @@ export function PulsoProvider({ children }) {
         if (cancelled) return;
         // Mapeia resposta da API para formato que as telas esperam
         const mapped = (data.todos || []).map((t) => ({
+          bairroId: t.bairro_id,
           nome: t.bairro_nome,
           ds: t.ds,
           rpa: t.rpa,

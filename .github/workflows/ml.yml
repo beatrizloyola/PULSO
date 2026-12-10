@@ -34,6 +34,7 @@ jobs:
       MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
       MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
       MLFLOW_DISABLE_AGENT_HINT: "1"
+      DATA_BASE_URL: "https://pub-8611f4e0fe3b4b8db7cc8cf86dc9e954.r2.dev"
     steps:
       - uses: actions/checkout@v4
 
