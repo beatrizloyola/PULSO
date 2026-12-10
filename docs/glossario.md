@@ -200,6 +200,36 @@ posteriores seguem o mesmo caminho.
   Até a US22, a tela mostra classificação de prioridade, e não deve chamá-la de “nível de risco”.
 - **Status:** definido, a implementar (US22, US28).
 
+### Fatores do modelo de previsão
+
+- **Definição:** as variáveis de entrada do `PulsoForecaster` (XGBoost, US25),
+  com nome em linguagem do produto, usadas para explicar uma previsão por
+  bairro ou os **top fatores** de um DS (US27).
+- **Método:** decomposição SHAP (`pred_contribs` do XGBoost) por bairro —
+  mesma conta de `/prioridade/explicacao`. O top fatores de um DS é a média de
+  `|contribuição|` de cada variável entre os bairros do distrito (importância)
+  e o sinal da contribuição média indica se ela aumenta ou reduz o risco
+  previsto. Não usa os coeficientes do GLM/NB2 (US24): esse modelo é
+  explicativo, não é o servido, e perde da persistência em todos os folds.
+- **Termos (feature → linguagem do produto):** `casos`/`casos_lag1-3` → casos
+  notificados nesta semana / 1-3 semanas antes; `roll4_mean` → média de casos
+  das últimas 4 semanas; `trend` → variação de casos em relação à semana
+  anterior; `chuva_mm`/`chuva_lag2`/`chuva_lag4`/`chuva_roll4` → chuva desta
+  semana / acumulada 2 ou 4 semanas antes / acumulada nas últimas 4 semanas;
+  `temp_media`/`temp_max`/`temp_roll4` → temperatura média/máxima do ar /
+  média das últimas 4 semanas; `sin_woy`/`cos_woy` → sazonalidade do ano;
+  `vuln` → vulnerabilidade territorial (ZEIS); `idh` → IDH do bairro (Atlas
+  2010); `vizinhos_ds` → casos dos bairros vizinhos no mesmo DS.
+- **Contexto:** Análise de Risco.
+- **No código:** `backend/app/ml/explicacao.py` (`TRADUCAO_FEATURES`,
+  `top_fatores_ds`); `backend/app/services/forecaster.py` (`explain`);
+  `GET /risco/distritos/<ds>/explicacao`.
+- **Não confundir:** **perfil territorial** (US21, variáveis socioambientais
+  sem casos, não entra no modelo de previsão) com as variáveis territoriais
+  que *entram* no modelo (`vuln`, `idh`) — são fontes parecidas, papéis
+  diferentes.
+- **Status:** em uso (US27).
+
 ---
 
 ## Termos de apoio
