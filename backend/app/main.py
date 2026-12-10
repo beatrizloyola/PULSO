@@ -276,6 +276,17 @@ def explicacao():
         return jsonify({"error": "Bairro não encontrado"}), 404
     return jsonify(result)
 
+@app.route("/risco/distritos/<ds>/explicacao")
+def explicacao_distrito(ds):
+    """US27: top fatores do DS (SHAP agregado dos bairros), traduzidos para
+    termos do glossário — mesmo cálculo de /prioridade/explicacao."""
+    semana_id = request.args.get("semana_id")
+    horizonte = _parse_horizonte(request.args.get("horizonte"))
+    result = forecast_serving.explicar_ds(ds, semana_id, horizon=horizonte)
+    if result is None:
+        return jsonify({"error": "Distrito Sanitário não encontrado"}), 404
+    return jsonify(result)
+
 @app.route("/mapa")
 def mapa_prioridade():
     """Retorna GeoJSON dos bairros (ZEIS como polígonos, non-ZEIS como pontos) com scores."""

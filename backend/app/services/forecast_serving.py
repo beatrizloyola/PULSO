@@ -5,8 +5,10 @@ import pandas as pd
 from epiweeks import Week
 
 from app import config
+from app.ml import explicacao
 from app.services import forecast_features as ff, data_sync
 from app.services import model as model_svc
+from app.shared.territorio import normalizar_nome_bairro, todos_territorios
 
 _featured_panel: Optional[pd.DataFrame] = None
 _panel_signature = None
@@ -131,5 +133,37 @@ def explicar_bairro(bairro_id: str, semana_id: Optional[str] = None,
         "semana_cod": int(semana_cod),
         "semana_alvo_cod": _semana_alvo(semana_cod, horizon),
         **model_svc.explicar(row, horizon),
+        "dados": data_sync.data_status(int(panel["semana"].max()), panel.attrs.get("snapshot_meta", {})),
+    }
+
+
+def explicar_ds(ds: str, semana_id: Optional[str] = None,
+                horizon: int = 1) -> Optional[dict]:
+    """Top fatores do DS (US27): agrega a decomposição SHAP de cada bairro do
+    distrito (mesmo cálculo de explicar_bairro). DS resolvido pelo mapa
+    canônico (`territorio.py`), não pela coluna `ds` do painel — evita a
+    divergência conhecida do GeoJSON ESIG. None se o DS não tem bairro com
+    dado completo nessa semana."""
+    panel = get_featured_panel()
+    semana_cod = _parse_semana(semana_id, panel)
+    cur = _semana_bairros(panel, semana_cod)
+
+    ds_por_bairro = {t.bairro_normalizado: t.ds for t in todos_territorios()}
+    cur["ds_canonico"] = cur["bairro_norm"].map(ds_por_bairro)
+    grupo = cur[cur["ds_canonico"] == str(ds)]
+    if grupo.empty:
+        return None
+
+    contribuicoes = [
+        model_svc.explicar(grupo.iloc[[i]], horizon)["contribuicoes"]
+        for i in range(len(grupo))
+    ]
+    return {
+        "ds": str(ds),
+        "semana_cod": int(semana_cod),
+        "semana_alvo_cod": _semana_alvo(semana_cod, horizon),
+        "horizonte": horizon,
+        "n_bairros": int(len(grupo)),
+        "top_fatores": explicacao.top_fatores_ds(contribuicoes),
         "dados": data_sync.data_status(int(panel["semana"].max()), panel.attrs.get("snapshot_meta", {})),
     }
