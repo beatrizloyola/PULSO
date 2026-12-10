@@ -1,6 +1,6 @@
 {
-  "run_id": "dbff822149fb451285d3cba916755eb5",
-  "model_uri": "models:/m-2408c195bb9f487f987f3265be3bf13b",
+  "run_id": "e848e6a889b84ebb91193d73c11ca8e3",
+  "model_uri": "models:/m-fb4181d6ec3c4f38b9b8abf5bb88100d",
   "features": [
     "casos",
     "casos_lag1",
@@ -18,7 +18,7 @@
     "sin_woy",
     "cos_woy",
     "vuln",
-    "hist",
+    "idh",
     "vizinhos_ds"
   ],
   "horizontes": [
@@ -28,6 +28,14 @@
     4
   ],
   "anos_treino": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
     2024,
     2025
   ],
@@ -46,42 +54,42 @@
     "k": 10,
     "metrics": {
       "h1": {
-        "mae_xgb": 1.2771,
-        "mae_persistencia": 1.3909,
-        "precisao_k_xgb": 0.6387,
-        "precisao_k_persistencia": 0.5774,
-        "n_treino_backtest": 6204,
+        "mae_xgb": 1.2358,
+        "mae_persistencia": 1.4269,
+        "precisao_k_xgb": 0.6548,
+        "precisao_k_persistencia": 0.5935,
+        "n_treino_backtest": 35720,
         "n_teste": 2914
       },
       "h2": {
-        "mae_xgb": 1.3375,
-        "mae_persistencia": 1.4894,
-        "precisao_k_xgb": 0.6233,
-        "precisao_k_persistencia": 0.5767,
-        "n_treino_backtest": 6110,
+        "mae_xgb": 1.2948,
+        "mae_persistencia": 1.5298,
+        "precisao_k_xgb": 0.6467,
+        "precisao_k_persistencia": 0.59,
+        "n_treino_backtest": 35626,
         "n_teste": 2820
       },
       "h3": {
-        "mae_xgb": 1.3758,
-        "mae_persistencia": 1.5418,
-        "precisao_k_xgb": 0.5931,
-        "precisao_k_persistencia": 0.5483,
-        "n_treino_backtest": 6016,
+        "mae_xgb": 1.3861,
+        "mae_persistencia": 1.5847,
+        "precisao_k_xgb": 0.6207,
+        "precisao_k_persistencia": 0.5241,
+        "n_treino_backtest": 35532,
         "n_teste": 2726
       },
       "h4": {
-        "mae_xgb": 1.4408,
-        "mae_persistencia": 1.5824,
-        "precisao_k_xgb": 0.5964,
+        "mae_xgb": 1.3972,
+        "mae_persistencia": 1.6383,
+        "precisao_k_xgb": 0.6,
         "precisao_k_persistencia": 0.5357,
-        "n_treino_backtest": 5922,
+        "n_treino_backtest": 35438,
         "n_teste": 2632
       }
     }
   },
   "fontes": {
-    "casos": "SINAN (cache)",
-    "clima": "APAC (chuva) + Open-Meteo (temperatura)"
+    "casos": "SINAN (cache 2024-2025); histórico US04 consolidado (2016-2023)",
+    "clima": "APAC + Open-Meteo (2024-2025); histórico US05/US10 (2016-2023)"
   },
   "dados_treino": {}
 }
