@@ -400,7 +400,7 @@ Como gestora, quero saber quantos dias por semana cada bairro fica sem água, pa
 
 - [ ] Métrica dias/semana sem abastecimento por bairro.
 - [ ] Mesma regra de go/no-go da US12.
-- [x] Go/no-go de 13/11/2026: **No-Go** para a release atual; PUL-22 volta a Backlog/Roadmap e fica fora do modelo ([decisão 0002](decisoes/0002-go-no-go-intermitencia.md)).
+- [x] Decisão de 13/11/2026: **não avançar (No-Go)** nesta versão; PUL-22 volta a Backlog/Roadmap e fica fora do modelo ([decisão 0002](decisoes/0002-go-no-go-intermitencia.md)).
 
 ### E3 — Painel analítico (Published Language)
 
