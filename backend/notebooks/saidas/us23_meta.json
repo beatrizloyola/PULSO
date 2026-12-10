@@ -1,0 +1,191 @@
+{
+  "historia": "US23 — baselines avaliados com o mesmo esquema de validação",
+  "versao": "v1",
+  "gerado_em": "2026-12-10T04:48:37+00:00",
+  "git_sha": "9df0681",
+  "especificacao": {
+    "baselines": [
+      "persistencia",
+      "sazonal_ingenuo",
+      "canal_endemico"
+    ],
+    "persistencia": "casos da última semana observada do mesmo bairro",
+    "sazonal_ingenuo": "casos da mesma semana do ano anterior",
+    "canal_endemico": "mediana de incidência do treino por (bairro, SE), convertida em contagem pela população do teste — US22 adaptada à purga do rolling-origin (anos de referência = temporadas de treino do fold, não os anos fixos aprovados na US22)",
+    "alto_risco": "incidência > p90 do treino por (bairro, SE), mesmo método da US22, calculado só com o treino do fold"
+  },
+  "dados": {
+    "fonte_casos": "US04 SINAN 2016-2025",
+    "fonte_populacao": "Censo 2022 (IBGE, US08)",
+    "n_obs": 30133,
+    "n_bairros": 94,
+    "n_semanas": 504,
+    "temporadas": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "validacao": {
+    "esquema": "rolling-origin por temporada (ano civil), igual à US24/SP-3",
+    "purga": "treino só em semanas estritamente anteriores ao teste",
+    "minimo_semanas_treino": 39,
+    "folds": [
+      {
+        "temporada": 2017,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201652,
+        "semana_teste_min": 201701,
+        "semana_teste_max": 201752,
+        "n_semanas_treino": 48,
+        "n_semanas_teste": 52,
+        "n_treino": 4137,
+        "n_teste": 3694
+      },
+      {
+        "temporada": 2018,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201752,
+        "semana_teste_min": 201801,
+        "semana_teste_max": 201852,
+        "n_semanas_treino": 100,
+        "n_semanas_teste": 52,
+        "n_treino": 7831,
+        "n_teste": 3615
+      },
+      {
+        "temporada": 2019,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201852,
+        "semana_teste_min": 201901,
+        "semana_teste_max": 201952,
+        "n_semanas_treino": 152,
+        "n_semanas_teste": 38,
+        "n_treino": 11446,
+        "n_teste": 1513
+      },
+      {
+        "temporada": 2020,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 201952,
+        "semana_teste_min": 202001,
+        "semana_teste_max": 202053,
+        "n_semanas_treino": 190,
+        "n_semanas_teste": 53,
+        "n_treino": 12959,
+        "n_teste": 2481
+      },
+      {
+        "temporada": 2021,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202053,
+        "semana_teste_min": 202101,
+        "semana_teste_max": 202152,
+        "n_semanas_treino": 243,
+        "n_semanas_teste": 52,
+        "n_treino": 15440,
+        "n_teste": 4402
+      },
+      {
+        "temporada": 2022,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202152,
+        "semana_teste_min": 202201,
+        "semana_teste_max": 202252,
+        "n_semanas_treino": 295,
+        "n_semanas_teste": 52,
+        "n_treino": 19842,
+        "n_teste": 3142
+      },
+      {
+        "temporada": 2023,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202252,
+        "semana_teste_min": 202301,
+        "semana_teste_max": 202352,
+        "n_semanas_treino": 347,
+        "n_semanas_teste": 52,
+        "n_treino": 22984,
+        "n_teste": 2536
+      },
+      {
+        "temporada": 2024,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202352,
+        "semana_teste_min": 202401,
+        "semana_teste_max": 202452,
+        "n_semanas_treino": 399,
+        "n_semanas_teste": 52,
+        "n_treino": 25520,
+        "n_teste": 2584
+      },
+      {
+        "temporada": 2025,
+        "semana_treino_min": 201605,
+        "semana_treino_max": 202452,
+        "semana_teste_min": 202501,
+        "semana_teste_max": 202553,
+        "n_semanas_treino": 451,
+        "n_semanas_teste": 53,
+        "n_treino": 28104,
+        "n_teste": 2029
+      }
+    ]
+  },
+  "resultados": {
+    "mae_medio": {
+      "persistencia": 0.5774951996825854,
+      "sazonal_ingenuo": 1.1742308527326057,
+      "canal_endemico": 1.1191818524373558
+    },
+    "skill_medio_vs_persistencia": {
+      "persistencia": 1.0,
+      "sazonal_ingenuo": 2.6841916832666617,
+      "canal_endemico": 2.4279218208124567
+    },
+    "recall_medio_alto_risco": {
+      "persistencia": 0.4156116168061004,
+      "sazonal_ingenuo": 0.1642367209270644,
+      "canal_endemico": 0.01161363463753523
+    },
+    "precisao_media_alto_risco": {
+      "persistencia": 0.4115255265097337,
+      "sazonal_ingenuo": 0.2373450724828328,
+      "canal_endemico": 0.23338622920817118
+    }
+  },
+  "pendencias": [
+    {
+      "dependencia": "US22",
+      "impacto": "o limiar de alto risco (p90) aqui é recalculado por fold (treino do rolling-origin), não os anos de referência fixos aprovados na US22 (2017-2019, 2021-2023); os dois métodos podem divergir e isso não foi validado com o orientador"
+    },
+    {
+      "dependencia": "US26",
+      "impacto": "esta issue só avalia os baselines; o gate que exige recall de alto risco >= baseline em export_model.py é escopo da US26"
+    }
+  ],
+  "limitacoes": [
+    "Canal endêmico é critério de alerta (US22), não previsão de contagem; a mediana do treino é uma leitura possível, não a única.",
+    "MAE em contagem bruta é dominado pelos bairros de maior volume (ver US24).",
+    "Recall/precisão de alto risco usam o p90 do treino do próprio fold."
+  ],
+  "versoes": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3",
+    "matplotlib": "3.11.2"
+  },
+  "saidas": [
+    "us23_baselines.png",
+    "us23_meta.json",
+    "us23_previsoes.csv",
+    "us23_recall_alto_risco.csv",
+    "us23_validacao_temporal.csv"
+  ]
+}
