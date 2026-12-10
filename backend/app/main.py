@@ -132,6 +132,7 @@ def health():
         "modelo_run_id": run_id,
         "bairros_lookup": lookup_ok,
         "idh_disponivel": socioterritorial.disponivel(),
+        "censo_2022_disponivel": socioterritorial.censo_disponivel(),
     })
 
 @app.route("/bairros")
@@ -329,6 +330,8 @@ def risco_distritos():
     rpa_por_ds = {t.ds: t.rpa for t in todos_territorios()}
     grupos = {str(ds): grupo for ds, grupo in df_features.groupby(df_features["ds"].astype(str))}
 
+    censo_ok = socioterritorial.censo_disponivel()
+
     distritos = []
     for ds in sorted(rpa_por_ds):
         grupo = grupos.get(ds, df_features.iloc[0:0])
@@ -338,6 +341,13 @@ def risco_distritos():
         # frontend não deve reinventar a tradução chave->rótulo (já existe
         # em model_svc/BadgeClassificacao).
         nivel_risco = model_svc.classificar_prioridade(score_ds)
+        censo_ds = socioterritorial.populacao_por_ds(ds)
+        populacao_ds = censo_ds.get("populacao") if censo_ds else None
+        incidencia_prevista = (
+            round(casos_previstos / populacao_ds * 100_000, 2)
+            if populacao_ds and populacao_ds > 0
+            else None
+        )
 
         top_bairros = grupo.sort_values(
             ["casos_previstos", "score", "bairro_nome"],
@@ -356,7 +366,7 @@ def risco_distritos():
             "ds": ds,
             "rpa": rpa_por_ds[ds],
             "nivel_risco": nivel_risco,
-            "incidencia_prevista": None,
+            "incidencia_prevista": incidencia_prevista,
             "casos_previstos": casos_previstos,
             "bairros_chave": bairros_chave,
             "fatores": _derivar_fatores_ds(grupo),
@@ -375,8 +385,8 @@ def risco_distritos():
             "desatualizados": meta["dados"]["desatualizados"],
             "avisos": meta["dados"]["avisos"],
             "coletado_em": meta["dados"]["coletado_em"],
-            "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"],
-            "fontes_ausentes": ["Censo2022", "Ovitrampas", "Compesa"],
+            "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"] + (["Censo2022"] if censo_ok else []),
+            "fontes_ausentes": ([] if censo_ok else ["Censo2022"]) + ["Ovitrampas", "Compesa"],
         },
         "distritos": distritos,
     })

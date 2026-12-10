@@ -1,4 +1,5 @@
-app/data/
+app/data/*
+!app/data/censo_2022.json
 notebooks/
 tests/
 .pytest_cache/

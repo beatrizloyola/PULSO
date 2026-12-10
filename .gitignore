@@ -40,6 +40,7 @@ backend/mlruns/
 
 # Dados brutos de cache (SINAN/dengue anuais) — não versionados (regeneráveis via build_sinan_historico.py)
 backend/app/data/cache/dengue_*.csv
+backend/app/data/cache/BR_setores_CD2022.csv
 # Brutos de clima (regeneráveis via build_chuva_estacoes.py / build_temperatura_historica.py)
 backend/app/data/cache/apac_diario_*.html
 backend/app/data/cache/cemaden/

@@ -85,6 +85,16 @@ posteriores seguem o mesmo caminho.
   populosos. Uma tela que mostre contagem não deve rotulá-la como incidência.
 - **Status:** definido, a implementar (US08).
 
+### Densidade demográfica
+
+- **Definição:** quantidade média de habitantes por quilômetro quadrado em um território (bairro, DS ou município).
+- **Unidade:** `hab/km²`.
+- **Cálculo:** `densidade = população / área_km²`, com população residente (`v0001`) e área (`AREA_KM2`) do Censo Demográfico 2022 (IBGE) agregadas de setor censitário → bairro → DS (US08).
+- **Contexto:** Socioterritorial.
+- **No código:** `backend/scripts/build_censo_2022.py` (`censo_2022.json`) e `backend/app/services/socioterritorial.py` (`populacao_por_bairro`, `populacao_por_ds`); campo `densidade_hab_km2`.
+- **Não confundir:** **população absoluta** (total de habitantes sem divisão pela área) e **IDO** (índice de densidade de ovos em ovitrampas).
+- **Status:** em uso (US08).
+
 ### Canal endêmico
 
 - **Definição:** faixa de valores esperados para cada SE, calculada a partir da
