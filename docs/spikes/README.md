@@ -21,6 +21,7 @@ para as saídas em `backend/notebooks/saidas/`.
 | **US23** | Baselines (persistência, sazonal, canal endêmico) no mesmo esquema de validação | S2–S3 | ✅ concluído | [US23-baselines.md](US23-baselines.md) |
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
 | **US25** | Evolução do PulsoForecaster (XGBoost): idh no lugar de hist, treino 2016–2025 | S2–S3 | ✅ concluído (divergência da US19 pendente de validação) | [US25-xgboost-novas-variaveis.md](US25-xgboost-novas-variaveis.md) |
+| **US26** | Gate de promoção: recall de alto risco (US22) ≥ persistência | S2–S3 | ✅ concluído | [US26-gate-promocao.md](US26-gate-promocao.md) |
 | **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
@@ -94,7 +95,7 @@ essa tabela.
 | LST / ilhas de calor | US11 | variável do SP-5 / US21 e da US18; ausente |
 | Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos (a US20 usa notificação) |
 | Integração do histórico SINAN ao painel | US14 | a US20 e a US24 já usam a série 2016–2025; SP-2/SP-3 ainda no painel 2024–25 |
-| p90 por fold vs. anos de referência fixos da US22 | US22/US23 | método de alto risco da US23 não é o aprovado na US22; falta validação do orientador |
+| p90 por fold (US23) vs. anos de referência fixos da US22 | US22/US23 | método da US23 (avaliação) ainda não é o aprovado na US22; falta validação do orientador. O gate de produção (US26) usa o método da US22 direto, sem esse problema |
 | Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
 | DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 

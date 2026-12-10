@@ -1,4 +1,4 @@
-artifact_path: file:///C:/Users/pedro/OneDrive/Documentos/PULSO/backend/mlruns/models/m-fb4181d6ec3c4f38b9b8abf5bb88100d/artifacts
+artifact_path: file:///C:/Users/pedro/OneDrive/Documentos/PULSO/backend/mlruns/models/m-f92417e7f5a44b9aabfe88fe24266f8f/artifacts
 flavors:
   python_function:
     cloudpickle_version: 3.1.2
@@ -12,11 +12,11 @@ flavors:
     streamable: false
 is_signature_from_type_hint: false
 mlflow_version: 3.16.1
-model_id: m-fb4181d6ec3c4f38b9b8abf5bb88100d
+model_id: m-f92417e7f5a44b9aabfe88fe24266f8f
 model_size_bytes: 3295056
-model_uuid: m-fb4181d6ec3c4f38b9b8abf5bb88100d
+model_uuid: m-f92417e7f5a44b9aabfe88fe24266f8f
 prompts: null
-run_id: e848e6a889b84ebb91193d73c11ca8e3
+run_id: 8945835c1e9a4954a5223e88decd931e
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -40,4 +40,4 @@ signature:
     "double", "name": "score", "required": true}]'
   params: '[{"name": "horizonte", "default": 1, "shape": null, "type": "long"}]'
 type_hint_from_example: false
-utc_time_created: '2026-12-10 05:21:20.791665'
+utc_time_created: '2026-12-10 05:43:42.209409'
