@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-08T12:07:24.611420+00:00",
-  "git_sha": "55c219c",
+  "gerado_em": "2026-12-10T03:15:30.307787+00:00",
+  "git_sha": "b747f50",
   "metodo": "Ward sobre proxies territoriais padronizados; k por silhouette e estabilidade bootstrap (ARI); critérios de admissibilidade ex-ante",
   "fonte_casos": "US04 SINAN 2016-2025 (casos não descartados)",
-  "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
-  "regra_populacao": "população da UDH dividida igualmente entre seus bairros",
-  "ano_populacao": 2010,
+  "fonte_populacao": "Censo 2022 (IBGE, US08)",
+  "regra_populacao": "população residente (v0001) agregada por bairro pelo IBGE",
+  "ano_populacao": 2022,
   "anos_validacao": [
     2024,
     2025
@@ -44,7 +44,7 @@
       "n": 26,
       "casos_medios": 86.98,
       "casos_por_km2": 26.85,
-      "incidencia_media_100k": 5.35,
+      "incidencia_media_100k": 4.68,
       "vulnerabilidade": 90.03,
       "zeis_ha": 54.66,
       "area_km2": 5.36,
@@ -56,7 +56,7 @@
       "n": 19,
       "casos_medios": 42.0,
       "casos_por_km2": 25.83,
-      "incidencia_media_100k": 4.47,
+      "incidencia_media_100k": 4.54,
       "vulnerabilidade": 63.42,
       "zeis_ha": 2.96,
       "area_km2": 1.87,
@@ -68,7 +68,7 @@
       "n": 49,
       "casos_medios": 21.53,
       "casos_por_km2": 28.19,
-      "incidencia_media_100k": 4.03,
+      "incidencia_media_100k": 5.63,
       "vulnerabilidade": 25.0,
       "zeis_ha": 0.0,
       "area_km2": 0.92,
@@ -78,8 +78,8 @@
   "validacao_externa": [
     {
       "metrica": "incidencia_media_100k",
-      "H": 6.342279347507997,
-      "p": 0.041955754773299804,
+      "H": 0.04191847523020442,
+      "p": 0.979258880683325,
       "n_minimo": 19
     },
     {
@@ -146,15 +146,10 @@
     ],
     "incidencia_media_100k": {
       "min": 0.0,
-      "max": 14.0514
+      "max": 38.3509
     }
   },
   "pendencias": [
-    {
-      "id": "US08",
-      "descricao": "População oficial (Censo 2022)",
-      "impacto": "população é proxy 2010 do Atlas; incidência e casos/km², e portanto a validação externa, mudam quando a US08 chegar"
-    },
     {
       "id": "US18",
       "descricao": "Correlação transversal e VIF (densidade, IDH, LST, intermitência)",

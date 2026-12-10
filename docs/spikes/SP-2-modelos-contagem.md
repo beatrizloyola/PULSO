@@ -11,7 +11,7 @@ Quando o alvo é uma contagem de casos por bairro × semana, quando o Poisson de
 - Painel bairro × SE (US14), 2024–2025: **9.306 observações**, **94 bairros**, **99 semanas**.
 - Alvo: casos por bairro/semana; **43,4% de zeros**; média 1,94 e variância 12,46 (variância ≈ 6,4× a média — indício **descritivo** de sobredispersão).
 - Covariáveis: `chuva_lag2`, `chuva_roll4`, `temp_media`, `sin(SE)` e `cos(SE)`. Neste spike, `temp_media` é da **mesma semana do alvo (t)**; na US24, para h1–h4, usar defasagem ou previsão de temperatura para não vazar.
-- Offset: `log(população)`. **Placeholder opção A** (US08 pendente): população = 1 → offset = 0.
+- Offset: `log(população)`. **Nota histórica:** no spike a US08 ainda não existia, então se usou o placeholder opção A (população = 1 → offset = 0). A US24 já usa o Censo 2022.
 - Poisson via GLM; binomial negativa NB2 com `alpha` estimado por máxima verossimilhança.
 - Validação temporal simples: treina em **2024**, testa em **2025**.
 

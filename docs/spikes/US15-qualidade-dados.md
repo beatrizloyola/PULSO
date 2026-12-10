@@ -11,13 +11,14 @@ por fonte, variável, Distrito Sanitário e ano?
 ## Dados e método
 
 - **Fontes auditadas:** SINAN (US04, casos), chuva (US05, por DS), temperatura
-  (US10, municipal), IDH 2010 (US09), população proxy 2010 e território (área).
+  (US10, municipal), IDH 2010 (US09), população do Censo 2022 (US08) e
+  território (área).
 - **Faltante:** chuva `chuva_mm` NaN **ou** `completa == False` é falha de
   cobertura; caso ausente no SINAN é **zero** (sem notificação), não faltante.
 - **Outlier:** regra IQR — abaixo de Q1 − 1,5·IQR ou acima de Q3 + 1,5·IQR,
   calculado por DS para as fontes transversais.
-- **Granularidade:** uma linha por `fonte × variável × DS × ano`. Fontes
-  transversais usam `ano = 2010` (referência).
+- **Granularidade:** uma linha por `fonte × variável × DS × ano`. IDH e
+  território usam `ano = 2010`; a população usa `ano = 2022` (Censo).
 
 ## Resultado
 
@@ -27,7 +28,7 @@ por fonte, variável, Distrito Sanitário e ano?
 | Chuva | 4.176 | **1.111** | **26,6%** | 239 | falha estrutural de cobertura |
 | Temperatura | 522 | 0 | 0,0% | 0 | completa |
 | IDH 2010 | 94 | 0 | 0,0% | 2 | completa |
-| População proxy | 94 | 0 | 0,0% | 11 | proxy 2010 (US08 pendente) |
+| População (Censo 2022) | 94 | 0 | 0,0% | 8 | completa |
 | Território (área) | 94 | 0 | 0,0% | 8 | completa |
 
 **Chuva por ano (% faltante):** 2019 (40,4%) e 2025 (48,8%) são os piores; 2021
@@ -46,7 +47,8 @@ lookup canônico, somando **36 casos (0,09%)**; o painel canônico as descarta.
 - Chuva ausente é falha de cobertura, não zero; imputar seria errado.
 - Outliers por IQR são sensíveis à assimetria (casos e chuva são muito
   assimétricos e zero-inflados).
-- População é proxy 2010; a "incidência" derivada muda quando a US08 chegar.
+- População é do Censo 2022 (US08); a "incidência" derivada usa o denominador
+  oficial.
 - Ovitrampas (US12), LST (US11) e intermitência (US13) não têm dado na base e,
   portanto, não há o que auditar.
 

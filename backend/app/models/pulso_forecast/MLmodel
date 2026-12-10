@@ -1,4 +1,4 @@
-artifact_path: file:///home/euclides/Projects/faculdade/PULSO-hackathon-aries/backend/mlruns/models/m-2408c195bb9f487f987f3265be3bf13b/artifacts
+artifact_path: file:///C:/Users/pedro/OneDrive/Documentos/PULSO/backend/mlruns/models/m-f92417e7f5a44b9aabfe88fe24266f8f/artifacts
 flavors:
   python_function:
     cloudpickle_version: 3.1.2
@@ -8,15 +8,15 @@ flavors:
       virtualenv: python_env.yaml
     loader_module: mlflow.pyfunc.model
     python_model: python_model.pkl
-    python_version: 3.12.14
+    python_version: 3.12.10
     streamable: false
 is_signature_from_type_hint: false
 mlflow_version: 3.16.1
-model_id: m-2408c195bb9f487f987f3265be3bf13b
-model_size_bytes: 3238162
-model_uuid: m-2408c195bb9f487f987f3265be3bf13b
+model_id: m-f92417e7f5a44b9aabfe88fe24266f8f
+model_size_bytes: 3295056
+model_uuid: m-f92417e7f5a44b9aabfe88fe24266f8f
 prompts: null
-run_id: dbff822149fb451285d3cba916755eb5
+run_id: 8945835c1e9a4954a5223e88decd931e
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -34,10 +34,10 @@ signature:
     {"type": "double", "name": "temp_max", "required": true}, {"type": "double", "name":
     "temp_roll4", "required": true}, {"type": "double", "name": "sin_woy", "required":
     true}, {"type": "double", "name": "cos_woy", "required": true}, {"type": "double",
-    "name": "vuln", "required": true}, {"type": "double", "name": "hist", "required":
+    "name": "vuln", "required": true}, {"type": "double", "name": "idh", "required":
     true}, {"type": "double", "name": "vizinhos_ds", "required": true}]'
   outputs: '[{"type": "double", "name": "casos_previstos", "required": true}, {"type":
     "double", "name": "score", "required": true}]'
   params: '[{"name": "horizonte", "default": 1, "shape": null, "type": "long"}]'
 type_hint_from_example: false
-utc_time_created: '2026-10-20 18:53:59.172811'
+utc_time_created: '2026-12-10 05:43:42.209409'

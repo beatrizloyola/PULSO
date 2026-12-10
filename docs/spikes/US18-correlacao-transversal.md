@@ -13,7 +13,7 @@ para escolher variáveis do modelo?
 - **Unidade:** bairro (n = 94), Spearman por bairro.
 - **Desfecho:** `incidencia_media_100k` — média **semanal** por 100 mil em
   2016–2025 (não é incidência anual).
-- **Variáveis:** IDH 2010, densidade proxy (`populacao 2010 / area`), ZEIS
+- **Variáveis:** IDH 2010, densidade (população do **Censo 2022** / área), ZEIS
   (`log1p`), área (`log1p`), vulnerabilidade e casos/km².
 - **p corrigido** por Benjamini-Hochberg (q).
 - **VIF** só dos preditores (desfecho fica fora), padronizados.
@@ -27,37 +27,38 @@ para escolher variáveis do modelo?
 
 | Variável | rho | p | q |
 |---|---:|---:|---:|
-| casos_por_km2 | 0,551 | <0,001 | <0,001 |
-| log1p_area | 0,417 | <0,001 | <0,001 |
-| vulnerabilidade_score | 0,359 | <0,001 | 0,001 |
-| idh | −0,342 | 0,001 | 0,002 |
-| log1p_zeis | 0,331 | 0,001 | 0,002 |
-| log1p_densidade | −0,223 | 0,030 | 0,053 (ns) |
+| casos_por_km2 | 0,528 | <0,001 | <0,001 |
+| idh | −0,387 | <0,001 | <0,001 |
+| log1p_area | 0,199 | 0,055 | 0,100 (ns) |
+| log1p_zeis | 0,138 | 0,184 | 0,227 (ns) |
+| vulnerabilidade_score | 0,132 | 0,204 | 0,238 (ns) |
+| log1p_densidade | 0,007 | 0,947 | 0,947 (ns) |
 
-Bairros maiores, com mais ZEIS e mais vulnerabilidade têm incidência média mais
-alta; bairros com IDH maior têm incidência menor. A densidade proxy não é
-significativa após correção (q = 0,053).
+Com o denominador do **Censo 2022**, apenas **IDH** (rho = −0,387) segue
+associado à incidência média entre os preditores territoriais. ZEIS, área,
+vulnerabilidade e densidade **perderam a associação** — o sinal que aparecia
+com o proxy 2010 era, em boa parte, artefato do denominador errado nos bairros
+pequenos.
 
 ### VIF (preditores)
 
 | Variável | VIF | Status |
 |---|---:|---|
-| idh | 1,12 | ok |
-| log1p_densidade | 1,85 | ok |
-| log1p_area | 2,18 | ok |
-| log1p_zeis | 7,83 | atenção |
-| vulnerabilidade_score | 8,03 | atenção |
+| idh | 1,11 | ok |
+| log1p_densidade | 1,42 | ok |
+| log1p_area | 1,62 | ok |
+| log1p_zeis | 7,81 | atenção |
+| vulnerabilidade_score | 8,24 | atenção |
 
-`vulnerabilidade_score` e `log1p_zeis` são quase a mesma variável (Spearman
-0,96) e têm VIF alto — **entram como efeito principal apenas uma das duas**, ou
-combinadas como um único eixo de ZEIS/vulnerabilidade.
+`vulnerabilidade_score` e `log1p_zeis` continuam quase a mesma variável
+(Spearman 0,96, VIF alto), mas como nenhuma das duas é significativa para a
+incidência, a colinearidade deixa de ser um problema prático para a US19.
 
 ## Leitura cautelosa
 
 - Análise **ecológica** (bairro), n = 94: associação em nível agregado não vale
   para indivíduos.
-- **IDH é de 2010** e **densidade usa população proxy 2010** (US08 pendente) —
-  os valores mudam quando a população oficial chegar.
+- **IDH é de 2010** (defasado) e **densidade usa a população do Censo 2022**.
 - Correlação não é causalidade; serve para triagem de variáveis, não para
   coeficiente de efeito.
 - `casos_por_km2` é desfecho (não preditor) e está correlacionado com a

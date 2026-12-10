@@ -19,13 +19,18 @@ from sklearn.metrics import mean_absolute_error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import config
+from app.ml import alto_risco
 from app.services import forecast_features as ff
 from app.services.data_fetch import ensure_all_data_files
 from app.services.forecaster import PulsoForecaster
 from app.services.tracking import init_tracking
 
 MODEL_NAME = "pulso-forecast"
-FONTE_CLIMA = "APAC (chuva) + Open-Meteo (temperatura)"
+# US25: 2024-2025 vem da APAC/Open-Meteo em tempo real; 2016-2023 vem do
+# histórico consolidado (US05 chuva por DS + US10 temperatura), sem cache vivo
+# da APAC nesse período (ver forecast_features._clima_ano_historico).
+FONTE_CLIMA = "APAC + Open-Meteo (2024-2025); histórico US05/US10 (2016-2023)"
+FONTE_CASOS = "SINAN (cache 2024-2025); histórico US04 consolidado (2016-2023)"
 
 
 def _precision_at_k(test, pred_col, truth_col, k):
@@ -86,7 +91,7 @@ def main():
         })
         mlflow.set_tags({
             "origem": "ci" if os.getenv("GITHUB_ACTIONS") else "local",
-            "fonte_casos": "SINAN (cache)",
+            "fonte_casos": FONTE_CASOS,
             "fonte_clima": FONTE_CLIMA,
         })
         targets = [f"y_h{h}" for h in config.FORECAST_HORIZONS]
@@ -104,6 +109,7 @@ def main():
                 "github.sha": os.environ["GITHUB_SHA"],
             })
 
+        limiares_alto_risco = alto_risco.carregar_limiares_bairro()
         metrics, finals = {}, {}
         for h in config.FORECAST_HORIZONS:
             y = f"y_h{h}"
@@ -123,6 +129,12 @@ def main():
                 "mae_persistencia": round(float(mean_absolute_error(test[y], test["persist"])), 4),
                 "precisao_k_xgb": _precision_at_k(test, "pred", y, k),
                 "precisao_k_persistencia": _precision_at_k(test, "persist", y, k),
+                # US26: recall de alto risco (canal endêmico, US22) — None quando
+                # não há semana de alto risco observada no teste deste horizonte.
+                "recall_alto_risco_xgb": alto_risco.recall_alto_risco(
+                    test, "pred", y, limiares_alto_risco),
+                "recall_alto_risco_persistencia": alto_risco.recall_alto_risco(
+                    test, "persist", y, limiares_alto_risco),
                 "n_treino_backtest": int(len(train)),
                 "n_teste": int(len(test)),
             }
@@ -134,7 +146,9 @@ def main():
             final.fit(d[ff.FEATURES], d[y])
             finals[h] = final
             print(f"   h={h}: MAE {mh['mae_xgb']} vs persist {mh['mae_persistencia']} | "
-                  f"P@{k} {mh['precisao_k_xgb']} vs {mh['precisao_k_persistencia']}")
+                  f"P@{k} {mh['precisao_k_xgb']} vs {mh['precisao_k_persistencia']} | "
+                  f"recall_alto_risco {mh['recall_alto_risco_xgb']} vs "
+                  f"{mh['recall_alto_risco_persistencia']}")
 
         forecaster = PulsoForecaster(finals, ff.FEATURES, config.CASOS_MEIA_SATURACAO)
         example = df.dropna(subset=ff.FEATURES)[ff.FEATURES].head(5).astype("float64")
@@ -156,7 +170,7 @@ def main():
             "params": config.FORECAST_XGB_PARAMS,
             "casos_meia_saturacao": config.CASOS_MEIA_SATURACAO,
             "backtest": {"cutoff": cutoff, "k": k, "metrics": metrics},
-            "fontes": {"casos": "SINAN (cache)", "clima": FONTE_CLIMA},
+            "fontes": {"casos": FONTE_CASOS, "clima": FONTE_CLIMA},
             "dados_treino": panel.attrs.get("snapshot_meta", {}),
         }, "forecast_meta.json")
 

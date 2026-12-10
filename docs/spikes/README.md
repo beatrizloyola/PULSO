@@ -18,12 +18,16 @@ para as saídas em `backend/notebooks/saidas/`.
 | **US20** | Hotspots LISA por temporada (operacionaliza o SP-4) | S2 | ✅ concluído | [US20-hotspots-por-temporada.md](US20-hotspots-por-temporada.md) |
 | **US21** | Perfis territoriais por bairro (operacionaliza o SP-5) | S2 | ✅ concluído (v1) | [US21-perfis-territoriais.md](US21-perfis-territoriais.md) |
 | **US22** | Canal endêmico por bairro e DS | S1 | ✅ aprovado | [US22-canal-endemico.md](US22-canal-endemico.md) |
+| **US23** | Baselines (persistência, sazonal, canal endêmico) no mesmo esquema de validação | S2–S3 | ✅ concluído | [US23-baselines.md](US23-baselines.md) |
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
+| **US25** | Evolução do PulsoForecaster (XGBoost): idh no lugar de hist, treino 2016–2025 | S2–S3 | ✅ concluído (divergência da US19 pendente de validação) | [US25-xgboost-novas-variaveis.md](US25-xgboost-novas-variaveis.md) |
+| **US26** | Gate de promoção: recall de alto risco (US22) ≥ persistência | S2–S3 | ✅ concluído | [US26-gate-promocao.md](US26-gate-promocao.md) |
+| **US27** | Top fatores por DS (SHAP), traduzidos para o glossário | S2–S3 | ✅ concluído | [US27-explicacao-por-ds.md](US27-explicacao-por-ds.md) |
 | **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
 > temporadas (2016–2025), GeoJSON por temporada e sensibilidades de fonte e pesos.
-> **US21** operacionaliza o SP-5 com a população proxy 2010, validação em
+> **US21** operacionaliza o SP-5 com a população do Censo 2022, validação em
 > incidência e handoff para a US30. **US24** operacionaliza o SP-2 e o SP-3 com a
 > US04 2016–2025, rolling-origin por temporada e run no MLflow.
 
@@ -45,6 +49,9 @@ python scripts/gerar_hotspots.py
 
 # US21 — perfis territoriais dos bairros (script, não notebook)
 python scripts/gerar_perfis.py
+
+# US23 — baselines no mesmo esquema de validação (script, não notebook)
+python scripts/gerar_baselines.py
 
 # US24 — GLM binomial negativa com offset (script, não notebook)
 python scripts/gerar_glm.py
@@ -69,34 +76,33 @@ essa tabela.
 ## Decisões que os spikes e as histórias destravam
 
 - **US24 (GLM binomial negativa):** NB2 com offset `log(população)` é a família
-  adequada (Poisson tem dispersão 5,83; a NB2 reduz o AIC em 40%). A NB2 bate o
-  Poisson em 8 de 9 folds, mas **perde da persistência em todos** — é modelo
-  explicativo/nowcast, e a persistência é o gate da US26.
+  adequada (Poisson tem dispersão 5,92; a NB2 reduz o AIC em ~40%). A NB2 bate o
+  Poisson em 4 de 9 folds (empata em 2019), mas **perde da persistência em
+  todos** — é modelo explicativo/nowcast, e a persistência é o gate da US26.
 - **US20 (hotspots LISA):** Moran global + LISA (Queen, 999 permutações) por
   temporada, 2016–2025, com a US04 (casos não descartados); núcleo persistente
   sob Queen em Ibura, Imbiribeira e Jordão; BH conservador e sensível à fonte/pesos.
 - **US21 (perfis territoriais):** Ward com k=3 é o único admissível com os
-  proxies atuais; os perfis diferem em incidência (p = 0,042), não em casos/km²
-  (p = 0,795); reexecutar com US08, US11, US13 e US19.
+  proxies atuais; com o Censo 2022 os perfis **não diferem** em incidência
+  (p = 0,979) nem em casos/km² (p = 0,795); reexecutar com US11, US13 e US19.
 
 ## Pendências que afetam as análises
 
 | Pendência | História | Efeito |
 |---|---|---|
-| Reexecutar com o Censo 2022 | US08 (entregue) | o código já usa o Censo; as saídas gravadas de US15 a US24 ainda registram o proxy 2010 em `fonte_populacao` até cada script rodar de novo |
 | IDH | US09 | variável do SP-5; sensibilidade da US21 |
 | Ovitrampas (IPO/IDO) | US12 | variável da US17; ausente, a CCF fica só com clima |
 | Intermitência de água | US13 | variável do SP-5 / US21 e da US18; ausente |
 | LST / ilhas de calor | US11 | variável do SP-5 / US21 e da US18; ausente |
 | Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos (a US20 usa notificação) |
 | Integração do histórico SINAN ao painel | US14 | a US20 e a US24 já usam a série 2016–2025; SP-2/SP-3 ainda no painel 2024–25 |
-| Canal endêmico e limiares | US22/US23 | avaliação da US24 é MAE/RMSE; limiares entram depois |
+| p90 por fold (US23) vs. anos de referência fixos da US22 | US22/US23 | método da US23 (avaliação) ainda não é o aprovado na US22; falta validação do orientador. O gate de produção (US26) usa o método da US22 direto, sem esse problema |
 | Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
 | DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 
-Os resultados das análises que usam população (US15 a US24) foram gerados com
-o proxy 2010 e mudam quando forem executados de novo com o Censo 2022 (ver
-[`backend/notebooks/README.md`](../../backend/notebooks/README.md#população)).
+Os resultados das análises que usam população (US15 a US24) foram regenerados
+com a população do **Censo 2022 (US08)** — o denominador oficial por bairro
+(ver [`backend/notebooks/README.md`](../../backend/notebooks/README.md#população)).
 
 > O plano canônico continua em [`docs/Plano de ação PULSO (Scrum + DDD).md`](<../Plano de ação PULSO (Scrum + DDD).md>).
 > O link `docs/PLANEJAMENTO.md` citado nos cartões do Linear ainda não existe no

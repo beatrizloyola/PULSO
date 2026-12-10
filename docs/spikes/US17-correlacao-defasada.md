@@ -11,7 +11,7 @@ casos, por Distrito Sanitário?
 ## Dados e método
 
 - **Séries:** casos e chuva por DS, temperatura municipal, 2016–2025
-  (US04/US05/US10), população proxy 2010.
+  (US04/US05/US10), população do Censo 2022.
 - **Dessazonalização:** subtrai a climatologia semanal (média da mesma semana
   epidemiológica), para separar o sinal defasado do calendário comum.
 - **CCF:** Spearman de `casos[t]` contra `clima[t−lag]`, lags 0–8, pares
@@ -55,7 +55,7 @@ causal — correlação defasada é triagem de feature, não prova de causalidad
 - Ovitrampas ausentes (US12) — a dimensão mais específica de antecipação
   entomológica fica de fora.
 - 2020 tem subnotificação/COVID.
-- População proxy 2010 (US08 pendente); a incidência acompanha.
+- População do Censo 2022 (US08); a incidência acompanha.
 - Correlação defasada não é causalidade.
 
 ## Artefatos

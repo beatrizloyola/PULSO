@@ -24,31 +24,32 @@ US18, e critérios definidos antes de olhar o resultado?
 |---|---|---|
 | chuva_mm | **entra** (lag 2) | rho 0,190 · q 0,007 |
 | temp_media | sai | sem associação defasada significativa |
-| idh | **entra_estratificador** | rho −0,342 · VIF 1,12 |
-| log1p_area | **entra_estratificador** | rho 0,417 · VIF 2,18 |
-| vulnerabilidade_score | **entra_estratificador** | rho 0,359 · representante do par colinear |
-| log1p_zeis | sai_colinearidade | VIF 7,83 (colinear com vulnerabilidade) |
-| log1p_densidade | sai | q 0,053 (ns) |
+| idh | **entra_estratificador** | rho −0,387 · VIF 1,11 |
+| log1p_area | sai | q 0,100 (ns) |
+| log1p_zeis | sai | q 0,227 (ns) |
+| vulnerabilidade_score | sai | q 0,238 (ns) |
+| log1p_densidade | sai | q 0,947 (ns) |
 | sin_woy / cos_woy | **entra** | desenho de sazonalidade |
 | casos_lag1 | sai | persistência é baseline |
 | ovitrampas / LST / intermitência | pendente | ausentes (US12/US11/US13) |
 
-**Entram:** `chuva_mm` (lag 2), `idh`, `log1p_area`, `vulnerabilidade_score`,
-`sin_woy`, `cos_woy`.
+**Entram:** `chuva_mm` (lag 2), `idh`, `sin_woy`, `cos_woy`.
 
 ## O que muda no modelo atual (SP-2)
 
 O SP-2 usava `chuva_lag2`, `chuva_roll4`, `temp_media`, `sin_woy` e `cos_woy`.
 A US19 confirma `chuva` defasada (lag 2) e a sazonalidade; **não sustenta
 `temp_media` como sinal defasado** (reavaliar só como covariável contemporânea,
-com justificativa separada) e **acrescenta os estratificadores territoriais**
-(`idh`, `area`, `vulnerabilidade`), que o SP-2 não tinha.
+com justificativa separada). Com o Censo 2022, os estratificadores territoriais
+se reduzem a **`idh`**: área, ZEIS e vulnerabilidade perderam a associação com a
+incidência (ver US18).
 
 ## Riscos de colinearidade
 
-`vulnerabilidade_score` e `log1p_zeis` são quase a mesma variável (Spearman
-0,96, VIF > 5). Entra apenas **uma** como efeito — aqui `vulnerabilidade_score`
-(maior |rho|); `log1p_zeis` sai.
+`vulnerabilidade_score` e `log1p_zeis` continuam quase a mesma variável
+(Spearman 0,96, VIF > 5), mas como **nenhuma** é significativa para a
+incidência, nenhuma entra — a colinearidade deixa de ser um problema prático
+para a lista final.
 
 ## Aprovação
 

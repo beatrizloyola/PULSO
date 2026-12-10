@@ -1,3 +1,3 @@
 modelo,familia,log_verossimilhanca,AIC,BIC,alpha,dispersao_pearson,n_obs,n_bairros,n_semanas,convergiu
-poisson,poisson,-50263.2574,100538.5149,100588.3951,,5.8289,30133,94,504,True
-glm_nb2,glm_nb2,-30176.3589,60366.7177,60424.9114,3.6872,,30133,94,504,True
+poisson,poisson,-49420.7078,98853.4156,98903.2959,,5.9246,30133,94,504,True
+glm_nb2,glm_nb2,-29864.6249,59743.2499,59801.4435,3.4915,,30133,94,504,True

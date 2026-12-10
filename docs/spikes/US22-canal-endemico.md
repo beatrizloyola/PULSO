@@ -14,7 +14,7 @@ vigilância, por bairro e por Distrito Sanitário?
   **incidência semanal por 100 mil**, calculados apenas nos anos de referência,
   por semana epidemiológica.
 - **Anos de referência:** **2017, 2018, 2019, 2021, 2022 e 2023**.
-  - 2016 é epidêmico (13.375 casos) e inflaria o limite superior;
+  - 2016 é epidêmico (13.368 casos) e inflaria o limite superior;
   - 2020 tem subnotificação/COVID;
   - 2024–2025 ficam fora para permitir a leitura do período recente.
 - **Rótulos:** `abaixo` (< p25), `esperado` (p25–p75), `atencao` (p75–p90),
@@ -33,8 +33,8 @@ vigilância, por bairro e por Distrito Sanitário?
 |---|---:|
 | esperado | 39,6% |
 | abaixo | 23,6% |
-| alto | 20,8% |
-| atencao | 15,7% |
+| alto | 20,6% |
+| atencao | 15,8% |
 | historico_insuficiente | 0,4% |
 
 **% de semanas por nível (bairro, média):** esperado 68,7%, alto 12,1%,
@@ -42,7 +42,7 @@ historico_insuficiente 9,9%, atencao 6,1%, abaixo 3,2%. Os limiares por bairro
 são mais ruidosos (poucos casos por semana) e ~10% dos bairros ficam sem
 histórico suficiente.
 
-6.808 semanas (bairro + DS) foram rotuladas como `alto` no período.
+6.799 semanas (bairro + DS) foram rotuladas como `alto` no período.
 
 ## Aprovação
 
@@ -50,7 +50,7 @@ histórico suficiente.
 
 ## Limitações
 
-- Incidência usa população proxy 2010 (US08 pendente).
+- Incidência usa a população do Censo 2022 (US08).
 - Limiares por bairro são ruidosos; o DS é a granularidade de decisão.
 - O canal endêmico é critério de alerta, não previsão de casos.
 

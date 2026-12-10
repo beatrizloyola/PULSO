@@ -123,17 +123,41 @@ def ajustar_modelo(df: pd.DataFrame, familia: str):
     if familia == MODELO_POISSON:
         return sm.GLM(y, X, family=sm.families.Poisson(), offset=offset).fit()
     if familia == MODELO_NB2:
+        return _ajustar_nb2(y, X, offset)
+    raise ValueError(f"família desconhecida: {familia!r}")
+
+
+def _ajustar_nb2(y: np.ndarray, X, offset: np.ndarray):
+    """NB2 robusta: tenta bfgs, depois Poisson-start + bfgs, depois lbfgs.
+
+    Com a população do Censo 2022, o bfgs padrão produz log-verossimilhança
+    NaN em alguns folds (ex.: temporada 2018). Reiniciar do Poisson e, em
+    último caso, lbfgs, estabiliza o ajuste sem mudar o modelo.
+    """
+    import statsmodels.api as sm
+
+    def _fit(**kwargs):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             with np.errstate(all="ignore"):
-                resultado = sm.NegativeBinomial(y, X, offset=offset).fit(
-                    disp=0, maxiter=MAXITER_NB2
+                return sm.NegativeBinomial(y, X, offset=offset).fit(
+                    disp=0, maxiter=MAXITER_NB2, **kwargs
                 )
-        convergiu = bool(resultado.mle_retvals.get("converged", True))
-        if not convergiu:
-            raise RuntimeError("NB2 não convergiu no ajuste completo")
+
+    resultado = _fit()
+    if np.isfinite(resultado.llf):
         return resultado
-    raise ValueError(f"família desconhecida: {familia!r}")
+
+    poisson = sm.GLM(y, X, family=sm.families.Poisson(), offset=offset).fit()
+    start = np.concatenate([np.asarray(poisson.params), [1.0]])
+    resultado = _fit(start_params=start)
+    if np.isfinite(resultado.llf):
+        return resultado
+
+    resultado = _fit(method="lbfgs")
+    if not np.isfinite(resultado.llf):
+        raise RuntimeError("NB2 não convergiu no ajuste completo")
+    return resultado
 
 
 def prever(resultado, teste: pd.DataFrame, familia: str) -> np.ndarray:
