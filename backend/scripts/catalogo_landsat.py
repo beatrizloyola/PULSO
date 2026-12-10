@@ -37,10 +37,11 @@ def passagens(bbox):
     return grupos
 
 
-def ativo_assinado(ativo):
+def token_landsat():
+    """Uma autorização de leitura cobre todos os rasters do contêiner."""
     resposta = requests.get(
-        "https://planetarycomputer.microsoft.com/api/sas/v1/sign",
-        params={"href": ativo["href"]}, timeout=60,
+        "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsateuwest/landsat-c2",
+        timeout=60,
     )
     resposta.raise_for_status()
-    return resposta.json()["href"]
+    return resposta.json()["token"]

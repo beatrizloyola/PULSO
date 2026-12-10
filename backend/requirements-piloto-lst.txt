@@ -1,0 +1,7 @@
+# Ambiente isolado de processamento do piloto; não usado pela API.
+affine==3.0.1
+numpy==2.5.5
+pillow==13.0.0
+rasterio==1.5.2
+requests==2.34.2
+shapely==2.2.0
