@@ -15,6 +15,7 @@ MANIFEST = [
     "bairros_esig.geojson",
     "bairros_lookup.json",
     "bairros_zeis_merged.geojson",
+    "censo_2022_bairro.json",
     "chuva_ds_se_2016_2025.csv",
     "chuva_estacao_se_2016_2025.csv",
     "chuva_estacoes_data_card.md",

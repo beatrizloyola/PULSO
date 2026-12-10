@@ -6,7 +6,7 @@ from flask_cors import CORS
 
 from app import config
 from app.services import model as model_svc
-from app.services import forecast_serving, data_sync, socioterritorial
+from app.services import forecast_serving, data_sync, socioterritorial, censo
 from app.services.data_fetch import ensure_all_data_files
 from app.shared.territorio import normalizar_nome_bairro, todos_territorios
 
@@ -127,6 +127,7 @@ def health():
         "modelo_run_id": run_id,
         "bairros_lookup": lookup_ok,
         "idh_disponivel": socioterritorial.disponivel(),
+        "censo_2022_disponivel": censo.disponivel(),
     })
 
 @app.route("/bairros")
@@ -137,9 +138,14 @@ def listar_bairros():
         idh = socioterritorial.por_bairro(bairro.get("nome"))
         bairro["idh"] = idh["idh"] if idh else None
         bairro["idh_udhs"] = idh["udhs"] if idh else 0
+        censo_bairro = censo.por_bairro(bairro.get("nome"))
+        bairro["populacao"] = censo_bairro["populacao"] if censo_bairro else None
+        bairro["area_km2"] = censo_bairro["area_km2"] if censo_bairro else None
+        bairro["densidade_hab_km2"] = censo_bairro["densidade_hab_km2"] if censo_bairro else None
     return jsonify({
         "total": len(bairros),
         "idh_referencia": socioterritorial.referencia(),
+        "censo_2022_referencia": censo.referencia(),
         "bairros": bairros,
     })
 
