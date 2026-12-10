@@ -331,7 +331,6 @@ def main(argv: list[str] | None = None) -> int:
         },
         "sinan": relatorio_sinan,
         "pendencias": [
-            "US08: trocar a população proxy 2010 pelo Censo 2022 e reexecutar",
             "US12: confirmar com ovitrampas (vetor alto e poucos casos sustenta subnotificação)",
             "Orientador: aprovar N de temporadas, limiares e a classificação do CNES",
         ],

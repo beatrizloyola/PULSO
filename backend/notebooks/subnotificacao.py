@@ -145,21 +145,28 @@ def ajustar_prever_pares(categorias: dict[str, list], maxiter: int = 300):
         # Fator sem nenhuma linha no treino não é identificável: sai do modelo
         # e o bairro herda a referência.
         X_treino = X_treino.loc[:, (X_treino != 0).any(axis=0)]
+        # Padroniza as features contínuas com média e desvio do treino. O modelo
+        # é o mesmo (há intercepto), mas o BFGS deixa de perder precisão com a
+        # chuva em mm ao lado de dummies; sem isso, folds diferentes falham
+        # conforme o offset.
+        media = X_treino[glm_contagem.FEATURES].mean()
+        desvio = X_treino[glm_contagem.FEATURES].std().replace(0, 1.0)
+        X_treino[glm_contagem.FEATURES] = (X_treino[glm_contagem.FEATURES] - media) / desvio
         y = treino[glm_contagem.ALVO].astype(float)
         offset = treino[glm_contagem.OFFSET].astype(float)
-        # Partida do Newton no ajuste Poisson: com as dummies de DS e perfil,
-        # o ponto inicial padrão do statsmodels não converge.
+        # BFGS partindo do ajuste Poisson.
         poisson = sm.GLM(y, X_treino, family=sm.families.Poisson(), offset=offset).fit()
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             with np.errstate(all="ignore"):
                 resultado = sm.NegativeBinomial(y, X_treino, offset=offset).fit(
                     start_params=np.append(poisson.params.to_numpy(), 1.0),
-                    disp=0, maxiter=maxiter,
+                    method="bfgs", disp=0, maxiter=maxiter,
                 )
         if not bool(resultado.mle_retvals.get("converged", True)):
             raise RuntimeError("NB2 dos pares não convergiu")
         X_teste = _matriz_pares(teste, categorias)[X_treino.columns]
+        X_teste[glm_contagem.FEATURES] = (X_teste[glm_contagem.FEATURES] - media) / desvio
         return np.asarray(
             resultado.predict(X_teste, offset=teste[glm_contagem.OFFSET].astype(float)),
             dtype=float,
