@@ -76,3 +76,27 @@ Em todos os cortes o bairro ficou em média acima da cidade nas datas
 observadas, mas um único ano não permite rotulá-lo como ilha de calor
 persistente. A expansão para outros anos/bairros e a revisão com Inteligência
 continuam fora deste piloto.
+
+## Ampliação para os 94 bairros em 2023
+
+A [tabela por bairro e passagem](../../backend/notebooks/saidas/pul20_bairros_2023.csv)
+aplica as mesmas regras às mesmas datas. Cada imagem é processada uma vez:
+a referência do Recife é comum a todos os bairros naquele dia. O campo
+`bairro` usa o nome do ESIG. Linhas com `aceita_50 = 0` permanecem na tabela,
+com `anomalia_c` vazia. Para reproduzir o primeiro dia do tutorial e depois
+o ano, use o mesmo ambiente e GeoJSON descritos acima:
+
+```bash
+/tmp/pulso-lst/bin/python backend/scripts/lst_bairros.py \
+  backend/app/data/bairros_esig.geojson /tmp/pul20_2023-10-28.csv --data 2023-10-28
+/tmp/pulso-lst/bin/python backend/scripts/lst_bairros.py \
+  backend/app/data/bairros_esig.geojson backend/notebooks/saidas/pul20_bairros_2023.csv
+```
+
+O teste `backend/tests/test_lst_bairros_2023.py` confere a presença de cada
+bairro em cada data e compara as linhas de Boa Viagem com o CSV do piloto.
+
+Foram 2.820 combinações de bairro e data; 270 passaram pelo corte na janela
+chuvosa e 356 na seca. Dos 94 bairros, **80** tiveram observações aceitas em
+pelo menos dois meses diferentes **em cada janela**. Os demais 14 permanecem
+na tabela, mas 2023 não serve como ano comparável para eles por essa regra.
