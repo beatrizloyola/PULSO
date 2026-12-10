@@ -78,7 +78,9 @@ def test_risco_distritos_contrato_padrao(client):
             "fatores",
         }
         assert distrito["rpa"].startswith("RPA ")
-        assert distrito["nivel_risco"] in NIVEIS_VALIDOS
+        assert set(distrito["nivel_risco"].keys()) == {"chave", "rotulo"}
+        assert distrito["nivel_risco"]["chave"] in NIVEIS_VALIDOS
+        assert distrito["nivel_risco"]["rotulo"]
         assert distrito["incidencia_prevista"] is None
         assert isinstance(distrito["casos_previstos"], (int, float))
         assert distrito["casos_previstos"] >= 0

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { usePulso } from "../context/PulsoContext";
+import BadgeClassificacao from "./BadgeClassificacao";
 import distritos from "../mocks/distritos.json";
 const ROMANOS = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -20,8 +21,6 @@ const COR_NIVEL = {
   moderado: "#eab308",
   baixo: "#22c55e",
 };
-
-const ROTULO_NIVEL = { baixo: "Baixo", moderado: "Moderado", alto: "Alto", critico: "Crítico" };
 
 const IMPACTO = {
   negativo: { label: "Agrava o risco", cor: "var(--critico)" },
@@ -42,14 +41,13 @@ function styleFeature(feature) {
 }
 
 function PainelDistrito({ distrito, cobertura, onFechar }) {
-  const nivel = distrito.nivel_risco;
   return (
     <>
       <div className="painel-distrito__titulo">
         <span>Distrito Sanitário {ROMANOS[distrito.ds]}</span>
         <button className="painel-distrito__fechar" onClick={onFechar} aria-label="Fechar">✕</button>
       </div>
-      <span className={`badge badge--${nivel}`}>{ROTULO_NIVEL[nivel] || nivel}</span>
+      <BadgeClassificacao classificacao={distrito.nivel_risco} />
       <div style={{ marginTop: 6, color: "var(--text-secondary)" }}>
         {distrito.casos_previstos} casos previstos
       </div>
@@ -87,9 +85,9 @@ export default function MapaRecife({ onBairroClick }) {
   const coletadoEm = dadosStatus?.coletado_em;
   const [geojson, setGeojson] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [riscoDistritos, setRiscoDistritos] = useState({});
   const [detalhesPorDs, setDetalhesPorDs] = useState({});
   const [coberturaDados, setCoberturaDados] = useState(null);
+  const [riscoErro, setRiscoErro] = useState(null);
   const [camada, setCamada] = useState("bairros");
   const [dsSelecionado, setDsSelecionado] = useState(null);
 
@@ -125,21 +123,33 @@ export default function MapaRecife({ onBairroClick }) {
 
     useEffect(() => {
     if (!referenciaCod) return;
+    let cancelled = false;
     const semanaId = `${Math.floor(referenciaCod / 100)}-W${String(referenciaCod % 100).padStart(2, "0")}`;
     fetch(`${API_BASE}/risco/distritos?semana_id=${semanaId}&horizonte=${contextoPrevisao.horizonte}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`Falha ao carregar risco dos distritos: ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
-        const porDs = {};
+        if (cancelled) return;
         const detalhes = {};
         for (const d of data.distritos) {
-          porDs[d.ds] = d.nivel_risco;
           detalhes[d.ds] = d;
         }
-        setRiscoDistritos(porDs);
         setDetalhesPorDs(detalhes);
         setCoberturaDados(data.cobertura_dados || null);
+        setRiscoErro(null);
       })
-      .catch((err) => console.error("[MapaRecife] Erro ao carregar risco dos distritos:", err));
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("[MapaRecife] Erro ao carregar risco dos distritos:", err);
+        // Não mantém dados da semana/horizonte anterior: errado silenciosamente
+        // mostrar confiabilidade/fatores desatualizados como se fossem atuais.
+        setDetalhesPorDs({});
+        setCoberturaDados(null);
+        setRiscoErro("Não foi possível carregar o risco por distrito para esta seleção.");
+      });
+    return () => { cancelled = true; };
   }, [referenciaCod, contextoPrevisao.horizonte]);
 
   if (loading) {
@@ -199,11 +209,11 @@ export default function MapaRecife({ onBairroClick }) {
         )}
         <GeoJSON
           data={distritos}
-          key={`${camada}-${JSON.stringify(riscoDistritos)}`}
+          key={`${camada}-${JSON.stringify(detalhesPorDs)}`}
           style={(feature) => ({
             color: "#1e3a5f",
             weight: 3,
-            fillColor: COR_NIVEL[riscoDistritos[feature.properties.cdistscodi]] || "#9ca3af",
+            fillColor: COR_NIVEL[detalhesPorDs[feature.properties.cdistscodi]?.nivel_risco?.chave] || "#9ca3af",
             fillOpacity: camada === "distritos" ? 0.7 : 0,
           })}
           interactive={camada === "distritos"}
@@ -234,13 +244,20 @@ export default function MapaRecife({ onBairroClick }) {
           />
         )}
       </MapContainer>
-      {camada === "distritos" && dsSelecionado && detalhesPorDs[dsSelecionado] && (
+      {camada === "distritos" && dsSelecionado && (
         <div className="mapa-painel-distrito">
-          <PainelDistrito
-            distrito={detalhesPorDs[dsSelecionado]}
-            cobertura={coberturaDados}
-            onFechar={() => setDsSelecionado(null)}
-          />
+          {detalhesPorDs[dsSelecionado] ? (
+            <PainelDistrito
+              distrito={detalhesPorDs[dsSelecionado]}
+              cobertura={coberturaDados}
+              onFechar={() => setDsSelecionado(null)}
+            />
+          ) : (
+            <div className="painel-distrito__titulo">
+              <span>{riscoErro || "Carregando risco do distrito…"}</span>
+              <button className="painel-distrito__fechar" onClick={() => setDsSelecionado(null)} aria-label="Fechar">✕</button>
+            </div>
+          )}
         </div>
       )}
       <div className="mapa-legenda">

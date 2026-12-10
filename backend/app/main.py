@@ -337,7 +337,10 @@ def risco_distritos():
         grupo = df[df["ds_canonico"] == ds]
         casos_previstos = round(float(grupo["casos_previstos"].sum()), 1) if not grupo.empty else 0.0
         score_ds = float(grupo["score"].mean()) if not grupo.empty else 0.0
-        nivel_risco = model_svc.classificar_prioridade(score_ds)["chave"]
+        # {chave, rotulo} completo, igual a /prioridade — não só a chave: o
+        # frontend não deve reinventar a tradução chave->rótulo (já existe
+        # em model_svc/BadgeClassificacao).
+        nivel_risco = model_svc.classificar_prioridade(score_ds)
 
         top_bairros = grupo.sort_values(
             ["casos_previstos", "score", "bairro_nome"],
