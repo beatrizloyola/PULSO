@@ -18,6 +18,7 @@ para as saídas em `backend/notebooks/saidas/`.
 | **US20** | Hotspots LISA por temporada (operacionaliza o SP-4) | S2 | ✅ concluído | [US20-hotspots-por-temporada.md](US20-hotspots-por-temporada.md) |
 | **US21** | Perfis territoriais por bairro (operacionaliza o SP-5) | S2 | ✅ concluído (v1) | [US21-perfis-territoriais.md](US21-perfis-territoriais.md) |
 | **US22** | Canal endêmico por bairro e DS | S1 | ✅ aprovado | [US22-canal-endemico.md](US22-canal-endemico.md) |
+| **US23** | Baselines (persistência, sazonal, canal endêmico) no mesmo esquema de validação | S2–S3 | ✅ concluído | [US23-baselines.md](US23-baselines.md) |
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
 | **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
@@ -45,6 +46,9 @@ python scripts/gerar_hotspots.py
 
 # US21 — perfis territoriais dos bairros (script, não notebook)
 python scripts/gerar_perfis.py
+
+# US23 — baselines no mesmo esquema de validação (script, não notebook)
+python scripts/gerar_baselines.py
 
 # US24 — GLM binomial negativa com offset (script, não notebook)
 python scripts/gerar_glm.py
@@ -89,7 +93,7 @@ essa tabela.
 | LST / ilhas de calor | US11 | variável do SP-5 / US21 e da US18; ausente |
 | Decisão `DT_SIN_PRI` × `DT_NOTIFIC` | US01 | semana epidemiológica de todos (a US20 usa notificação) |
 | Integração do histórico SINAN ao painel | US14 | a US20 e a US24 já usam a série 2016–2025; SP-2/SP-3 ainda no painel 2024–25 |
-| Canal endêmico e limiares | US22/US23 | avaliação da US24 é MAE/RMSE; limiares entram depois |
+| p90 por fold vs. anos de referência fixos da US22 | US22/US23 | método de alto risco da US23 não é o aprovado na US22; falta validação do orientador |
 | Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
 | DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 

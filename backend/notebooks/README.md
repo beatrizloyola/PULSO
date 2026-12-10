@@ -70,6 +70,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `../scripts/gerar_correlacao_defasada.py` | US17: CCF dessazonalizada por DS (lags 0–8) | `us17_correlacoes.csv`, `us17_resumo.csv`, heatmap e `us17_meta.json` |
 | `../scripts/gerar_canal_endemico.py` | US22: canal endêmico por bairro e DS | `us22_canal_endemico.csv`, `us22_resumo.csv`, figura e `us22_meta.json` |
 | `../scripts/gerar_selecao.py` | US19: seleção de variáveis (entram/saem) | `us19_variaveis.csv` e `us19_meta.json` |
+| `baselines.py` + `../scripts/gerar_baselines.py` | US23: persistência, sazonal e canal endêmico no mesmo rolling-origin da US24 | `us23_validacao_temporal.csv`, `us23_previsoes.csv`, `us23_recall_alto_risco.csv`, figura e `us23_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -160,6 +161,25 @@ python scripts/gerar_canal_endemico.py
 Anos de referência: 2017, 2018, 2019, 2021, 2022 e 2023 (excluem 2016 epidêmico,
 2020 COVID e 2024–2025). Resumo em
 [`docs/spikes/US22-canal-endemico.md`](../../docs/spikes/US22-canal-endemico.md).
+
+## US23 — baselines no mesmo esquema de validação
+
+O módulo `baselines.py` e o script `scripts/gerar_baselines.py` avaliam
+persistência, sazonal ingênuo e canal endêmico (US22 adaptado à purga) no
+mesmo rolling-origin por temporada da US24:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_baselines.py
+# smoke test, só 2025:
+python scripts/gerar_baselines.py --temporadas 2025 --saida /tmp/us23
+```
+
+A persistência bate sazonal ingênuo e canal endêmico em MAE em todos os
+folds (2017–2025) — mesmo piso que a US24 já mostrava para a NB2. Resumo e
+limitações em
+[`docs/spikes/US23-baselines.md`](../../docs/spikes/US23-baselines.md).
 
 ## US19 — seleção de variáveis
 
