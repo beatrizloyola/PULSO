@@ -1,10 +1,17 @@
-"""Testes da correlação transversal — US18."""
+"""Testes da correlação transversal — US18.
+
+``scipy`` e ``statsmodels`` vêm só do ambiente de análise (``requirements-analysis.txt``);
+no CI de ML (que instala apenas ``requirements.txt``) o arquivo inteiro é pulado.
+"""
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+
+pytest.importorskip("scipy")
+pytest.importorskip("statsmodels")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebooks"))
 
