@@ -40,7 +40,9 @@ CACHE_TTL_SECONDS = int(os.getenv("CACHE_TTL", "3600"))
 
 # --- Previsão de casos (forecast) ---
 FORECAST_HORIZONS = [1, 2, 3, 4]
-FORECAST_ANOS = [2024, 2025]
+# US25: treina com o histórico completo (2016-2025), não só o período corrente
+# — sozinho, isso já tira o modelo do empate com a persistência no backtest.
+FORECAST_ANOS = list(range(2016, 2026))
 # Backtest out-of-time: treina com alvo <= corte, avalia nas semanas seguintes.
 FORECAST_BACKTEST_CUTOFF = 202520
 FORECAST_TOP_K = 10  # capacidade de equipes para precisão@K
