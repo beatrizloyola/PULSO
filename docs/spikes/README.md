@@ -60,6 +60,7 @@ python scripts/gerar_canal_endemico.py
 
 # US19 — seleção de variáveis (depende das saídas US17/US18)
 python scripts/gerar_selecao.py
+
 # US39 — possível subnotificação por bairro (script, não notebook)
 python scripts/gerar_subnotificacao.py
 ```
@@ -80,9 +81,9 @@ essa tabela.
 - **US21 (perfis territoriais):** Ward com k=3 é o único admissível com os
   proxies atuais; os perfis diferem em incidência (p = 0,042), não em casos/km²
   (p = 0,795); reexecutar com US08, US11, US13 e US19.
-- **US39 (possível subnotificação):** 11 de 94 bairros abaixo dos pares do
-  mesmo DS e perfil; 7 no DS 5 (leitura de acesso/vigilância), Aflitos e Cabanga
-  com leitura de rede privada; alimenta US22, US26 e US31.
+- **US39 (possível subnotificação):** 8 de 94 bairros abaixo dos pares do
+  mesmo DS e perfil; 7 no DS 5 (leitura de acesso/vigilância) e Rosarinho com
+  leitura de rede privada; alimenta US22, US26 e US31.
 
 ## Pendências que afetam as análises
 
