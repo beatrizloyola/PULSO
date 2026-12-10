@@ -1,3 +1,4 @@
 
 app/data/*
 !app/data/cache
+app/data/cache/ovitrampas_sms/
