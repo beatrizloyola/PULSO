@@ -1,4 +1,6 @@
 from datetime import date, datetime
+import os
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pandas as pd
@@ -117,3 +119,29 @@ def test_complete_snapshot_publish_and_reload(monkeypatch):
     assert meta['ultima_semana_comum'] == 202410
     assert len(meta['consultas_apac'][0]['sha256']) == 64
     assert weather.loc[weather.semana == 202410, 'chuva_mm'].iloc[0] == 7
+
+
+def test_windows_msvcrt_lock_garante_byte_e_trata_bloqueio(monkeypatch):
+    config.SYNC_DIR.mkdir()
+    current = {'snapshot': 'existente', 'coletado_em': datetime.now(sync.TZ).isoformat()}
+    sync.atomic_json(config.SYNC_DIR / 'current.json', current)
+
+    chamadas = []
+
+    def fake_locking(fd, mode, nbytes):
+        chamadas.append((
+            mode,
+            nbytes,
+            os.lseek(fd, 0, os.SEEK_CUR),
+            (config.SYNC_DIR / 'sync.lock').stat().st_size,
+        ))
+
+    fake_msvcrt = SimpleNamespace(LK_NBLCK=2, locking=fake_locking)
+    monkeypatch.setattr(sync, 'fcntl', None)
+    monkeypatch.setattr(sync, 'msvcrt', fake_msvcrt, raising=False)
+
+    assert sync.sync_data() == current
+    assert chamadas == [(2, 1, 0, 1)]
+
+    monkeypatch.setattr(fake_msvcrt, 'locking', Mock(side_effect=OSError('bloqueado')))
+    assert sync.sync_data() == {'status': 'em_andamento'}

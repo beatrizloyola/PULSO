@@ -85,8 +85,20 @@ posteriores seguem o mesmo caminho.
   tela que mostre contagem não deve rotulá-la como incidência.
 - **Status:** população/densidade do Censo 2022 disponíveis por bairro e DS
   (US08 — `app/services/censo.py`, [cartão de dados](governanca/censo_2022.md));
-  o cálculo de incidência em si (casos ÷ população) ainda não está implementado
-  em nenhum endpoint ou notebook.
+  `GET /risco/distritos` já calcula `incidencia_prevista` por DS a partir da
+  população oficial (quando `censo_2022_bairro.json` está disponível). O
+  cálculo nos notebooks/modelos preditivos segue pendente para as histórias de
+  modelagem.
+
+### Densidade demográfica
+
+- **Definição:** quantidade média de habitantes por quilômetro quadrado em um território (bairro, DS ou município).
+- **Unidade:** `hab/km²`.
+- **Cálculo:** `densidade = população / área_km²`, com população residente e área do Censo Demográfico 2022 (IBGE, tabela "Agregados por Bairro") agregadas por bairro e DS (US08).
+- **Contexto:** Socioterritorial.
+- **No código:** `backend/scripts/build_censo_2022.py` (`censo_2022_bairro.json`) e `backend/app/services/censo.py` (`por_bairro`, `por_ds`; campo `densidade_hab_km2`).
+- **Não confundir:** **população absoluta** (total de habitantes sem divisão pela área) e **IDO** (índice de densidade de ovos em ovitrampas).
+- **Status:** em uso (US08).
 
 ### Canal endêmico
 

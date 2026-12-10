@@ -8,7 +8,7 @@ from app import config
 from app.services import model as model_svc
 from app.services import forecast_serving, data_sync, socioterritorial, censo
 from app.services.data_fetch import ensure_all_data_files
-from app.shared.territorio import normalizar_nome_bairro, todos_territorios
+from app.shared.territorio import todos_territorios
 
 # Garante que os dados estáticos (geojson/csv do R2) existem antes de ler.
 ensure_all_data_files()
@@ -81,6 +81,11 @@ def _parse_horizonte(raw_value) -> int:
     if horizonte not in config.FORECAST_HORIZONS:
         raise ValueError("Horizonte deve estar entre 1 e 4 semanas.")
     return horizonte
+
+
+def _formatar_semana_id(semana_cod: int) -> str:
+    """Converte código YYYYWW para identificador 'YYYY-Wnn'."""
+    return f"{semana_cod // 100}-W{semana_cod % 100:02d}"
 
 
 def _derivar_fatores_ds(grupo) -> list[dict]:
@@ -205,7 +210,7 @@ def calcular_prioridade():
         }
 
     return jsonify({
-        "semana_id": f"{meta['semana_cod'] // 100}-W{meta['semana_cod'] % 100:02d}",
+        "semana_id": _formatar_semana_id(meta["semana_cod"]),
         "semanas_disponiveis": meta["semanas_disponiveis"],
         "dados": meta["dados"],
         "fontes": {"clima": meta["fonte_clima"], "casos": meta["fonte_casos"]},
@@ -338,26 +343,26 @@ def risco_distritos():
     horizonte = _parse_horizonte(request.args.get("horizonte"))
 
     df_features, meta = forecast_serving.build_prioridades(semana_id, horizon=horizonte)
-    territorios = todos_territorios()
-    rpa_por_ds = {t.ds: t.rpa for t in territorios}
-    ds_por_bairro = {t.bairro_normalizado: t.ds for t in territorios}
-
-    df = df_features.copy()
-    fallback_ds = df["ds"].astype(str) if "ds" in df.columns else [""] * len(df)
-    df["ds_canonico"] = [
-        ds_por_bairro.get(normalizar_nome_bairro(nome), fb)
-        for nome, fb in zip(df["bairro_nome"], fallback_ds)
-    ]
+    rpa_por_ds = {t.ds: t.rpa for t in todos_territorios()}
+    grupos = {str(ds): grupo for ds, grupo in df_features.groupby(df_features["ds"].astype(str))}
+    censo_ok = censo.disponivel()
 
     distritos = []
     for ds in sorted(rpa_por_ds):
-        grupo = df[df["ds_canonico"] == ds]
+        grupo = grupos.get(ds, df_features.iloc[0:0])
         casos_previstos = round(float(grupo["casos_previstos"].sum()), 1) if not grupo.empty else 0.0
         score_ds = float(grupo["score"].mean()) if not grupo.empty else 0.0
         # {chave, rotulo} completo, igual a /prioridade — não só a chave: o
         # frontend não deve reinventar a tradução chave->rótulo (já existe
         # em model_svc/BadgeClassificacao).
         nivel_risco = model_svc.classificar_prioridade(score_ds)
+        censo_ds = censo.por_ds(ds)
+        populacao_ds = censo_ds.get("populacao") if censo_ds else None
+        incidencia_prevista = (
+            round(casos_previstos / populacao_ds * 100_000, 2)
+            if populacao_ds and populacao_ds > 0
+            else None
+        )
 
         top_bairros = grupo.sort_values(
             ["casos_previstos", "score", "bairro_nome"],
@@ -376,14 +381,14 @@ def risco_distritos():
             "ds": ds,
             "rpa": rpa_por_ds[ds],
             "nivel_risco": nivel_risco,
-            "incidencia_prevista": None,
+            "incidencia_prevista": incidencia_prevista,
             "casos_previstos": casos_previstos,
             "bairros_chave": bairros_chave,
             "fatores": _derivar_fatores_ds(grupo),
         })
 
     return jsonify({
-        "semana_id": f"{meta['semana_cod'] // 100}-W{meta['semana_cod'] % 100:02d}",
+        "semana_id": _formatar_semana_id(meta["semana_cod"]),
         "semana_cod": meta["semana_cod"],
         "semana_alvo_cod": meta["semana_alvo_cod"],
         "horizonte": meta["horizonte"],
@@ -395,8 +400,8 @@ def risco_distritos():
             "desatualizados": meta["dados"]["desatualizados"],
             "avisos": meta["dados"]["avisos"],
             "coletado_em": meta["dados"]["coletado_em"],
-            "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"],
-            "fontes_ausentes": ["Censo2022", "Ovitrampas", "Compesa"],
+            "fontes_disponiveis": ["SINAN", "APAC", "Open-Meteo"] + (["Censo2022"] if censo_ok else []),
+            "fontes_ausentes": ([] if censo_ok else ["Censo2022"]) + ["Ovitrampas", "Compesa"],
         },
         "distritos": distritos,
     })
