@@ -306,6 +306,10 @@ def _novo_evento(
     aba: str = "",
     datemode: int = 0,
     data_corte: date | None = None,
+    # True nos XLS por DS (2024/2025): a planilha tem uma única coluna DATA
+    # por ciclo, usada como coleta e leitura. Evita reparse e contagem
+    # duplicada de qualidade quando a mesma data é inválida/fora do horizonte.
+    mesma_data_coleta_e_leitura: bool = False,
 ) -> dict:
     ovt_id = _normalizar_id(id_ovt)
     if ovt_id is None:
@@ -333,7 +337,7 @@ def _novo_evento(
     if coleta is not None and abs(coleta.year - ano) > 1:
         qualidade["datas_coleta_fora_do_horizonte_da_referencia"] += 1
         coleta = None
-    if data_leitura is data_coleta:
+    if mesma_data_coleta_e_leitura:
         leitura = coleta
     else:
         try:
@@ -472,6 +476,7 @@ def parse_planilha_anual(
                     aba=aba,
                     datemode=datemode,
                     data_corte=data_corte,
+                    mesma_data_coleta_e_leitura=True,
                 )
             )
     return eventos
