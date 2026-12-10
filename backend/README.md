@@ -151,7 +151,7 @@ zero. `ano_fonte` é o rótulo anual dos XLS 2024/2025 ou a coluna `ANO` do XLSX
 2026, não o ano inferido das datas. Datas inválidas ou a mais de um ano desse
 rótulo ficam ausentes e são contabilizadas; as contagens de ovos são preservadas.
 Fórmulas, deduplicação, cobertura, ciclos vazios e divergências de DS estão
-documentados no [cartão de dados de ovitrampas](../docs/data-cards/ovitrampas.md).
+documentados no [cartão de dados de ovitrampas](../docs/governanca/ovitrampas.md).
 
 ## Variáveis de ambiente
 
