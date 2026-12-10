@@ -14,9 +14,30 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import piloto_lst
+from lst_estacoes import ANOS, ESTACOES, comparar
 
 
 class TestPilotoLST(unittest.TestCase):
+    def test_comparacao_usa_anos_pareados_com_o_mesmo_peso(self):
+        anuais = []
+        for ano in ANOS:
+            for estacao in ESTACOES:
+                # 2019 só tem cobertura na seca. Os demais anos após 2018
+                # não devem alterar a média, mesmo com uma passagem válida.
+                meses = 2 if ano <= 2018 or (ano == 2019 and estacao == "seca") else 1
+                datas = 8 if ano == 2018 else meses
+                anuais.append(dict(bairro="A", ano=ano, estacao=estacao, meses_validos=meses,
+                                   datas_validas=datas, bairro_c=30, recife_c=29,
+                                   anomalia_c=ano - 2016))
+        for linha in comparar(anuais):
+            self.assertEqual(linha["anos"], "2016;2017;2018")
+            self.assertEqual(linha["datas_validas"], 12)
+            self.assertEqual(linha["anomalia_c"], 1)
+        anuais[0]["meses_validos"] = 1
+        for linha in comparar(anuais):
+            self.assertEqual(linha["anos_comuns"], 2)
+            self.assertIsNone(linha["anomalia_c"])
+
     def test_qa_e_escala_termica(self):
         qa = np.array([64, 64, 1, 2, 4, 8, 16, 32, 128, 0], dtype=np.uint16)
         bruto = np.full(qa.shape, 44000)
