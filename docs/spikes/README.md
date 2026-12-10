@@ -22,6 +22,7 @@ para as saídas em `backend/notebooks/saidas/`.
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
 | **US25** | Evolução do PulsoForecaster (XGBoost): idh no lugar de hist, treino 2016–2025 | S2–S3 | ✅ concluído (divergência da US19 pendente de validação) | [US25-xgboost-novas-variaveis.md](US25-xgboost-novas-variaveis.md) |
 | **US26** | Gate de promoção: recall de alto risco (US22) ≥ persistência | S2–S3 | ✅ concluído | [US26-gate-promocao.md](US26-gate-promocao.md) |
+| **US27** | Top fatores por DS (SHAP), traduzidos para o glossário | S2–S3 | ✅ concluído | [US27-explicacao-por-ds.md](US27-explicacao-por-ds.md) |
 | **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
