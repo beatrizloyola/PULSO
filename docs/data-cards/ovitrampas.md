@@ -1,9 +1,9 @@
-# Data card — Ovitrampas SMS/GEVACZ
+# Cartão de dados — Ovitrampas SMS/GEVACZ
 
 ## Finalidade e escopo
 
 Camada descritiva de IPO, IDO e cobertura operacional por bairro/ciclo e DS/ciclo.
-Não integra o modelo de previsão de dengue; qualquer uso como feature exige
+Não integra o modelo de previsão de dengue; qualquer uso como variável exige
 aprovação metodológica separada.
 
 ## Fonte e ingestão
