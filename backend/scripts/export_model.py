@@ -1,9 +1,11 @@
 """
 Exporta um run do MLflow para app/models/ — é esse artefato que a API serve.
 
-Gate de qualidade: o run só é exportado se, em TODOS os horizontes do backtest,
-o XGBoost tiver MAE menor e precisão@K >= à da persistência (repetir os casos da
-semana atual). Caso contrário sai com código 1 (falha o CI).
+Gate de qualidade (US26): o run só é exportado se, em TODOS os horizontes do
+backtest, o XGBoost tiver MAE menor, precisão@K >= à da persistência, e
+recall de alto risco (canal endêmico, US22) >= à da persistência quando há
+semana de alto risco no teste do horizonte (None não reprova — ver
+app/ml/alto_risco.py). Caso contrário sai com código 1 (falha o CI).
 
 Uso:
     python scripts/export_model.py              # último run concluído
@@ -47,6 +49,13 @@ def gate(metrics: dict) -> list:
         pk, pk_base = m["precisao_k_xgb"], m["precisao_k_persistencia"]
         if pk is None or pk_base is None or pk < pk_base:
             falhas.append(f"{h}: P@K {pk} abaixo da persistência {pk_base}")
+        # US26: recall de alto risco (US22). None = sem semana de alto risco
+        # observada no teste deste horizonte — indefinido, não reprova (ao
+        # contrário do P@K, é normal numa janela curta de backtest).
+        rk = m.get("recall_alto_risco_xgb")
+        rk_base = m.get("recall_alto_risco_persistencia")
+        if rk is not None and rk_base is not None and rk < rk_base:
+            falhas.append(f"{h}: recall de alto risco {rk} abaixo da persistência {rk_base}")
     return falhas
 
 
@@ -55,12 +64,15 @@ def _summary_markdown(meta: dict, falhas: list) -> str:
     linhas = [
         f"### Forecast — run `{meta['run_id']}`",
         "",
-        f"| Horizonte | MAE XGB | MAE persistência | P@{k} XGB | P@{k} persistência |",
-        "|---|---|---|---|---|",
+        f"| Horizonte | MAE XGB | MAE persistência | P@{k} XGB | P@{k} persistência | "
+        "Recall alto risco XGB | Recall alto risco persistência |",
+        "|---|---|---|---|---|---|---|",
     ]
     for h, m in sorted(meta["backtest"]["metrics"].items()):
         linhas.append(f"| {h} | {m['mae_xgb']} | {m['mae_persistencia']} | "
-                      f"{m['precisao_k_xgb']} | {m['precisao_k_persistencia']} |")
+                      f"{m['precisao_k_xgb']} | {m['precisao_k_persistencia']} | "
+                      f"{m.get('recall_alto_risco_xgb')} | "
+                      f"{m.get('recall_alto_risco_persistencia')} |")
     linhas.append("")
     linhas.append("**Gate: aprovado**" if not falhas else
                   "**Gate: reprovado**\n\n" + "\n".join(f"- {f}" for f in falhas))
