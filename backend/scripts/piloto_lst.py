@@ -32,7 +32,7 @@ def ler_grade(url, grade):
         return vrt.read(1)
 
 
-def preparar_territorio(arquivo):
+def territorios_esig(arquivo):
     bairros = json.loads(arquivo.read_text())["features"]
     geometrias = [f["geometry"] for f in bairros]
     limites = np.array([shape(g).bounds for g in geometrias])
@@ -43,8 +43,6 @@ def preparar_territorio(arquivo):
     leste, norte = np.ceil(limites[:, 2:].max(axis=0) / 30).astype(int)
     grade = dict(crs=CRS, transform=Affine(30, 0, oeste * 30, 0, -30, norte * 30),
                  width=int(leste - oeste), height=int(norte - sul))
-    boa_viagem = [g for g, f in zip(projetadas, bairros)
-                  if f["properties"]["EBAIRRNOME"] == "BOA VIAGEM"]
     superficie = ler_grade(WORLDCOVER, grade)
     terra = (superficie != 0) & (superficie != 80)
 
@@ -52,7 +50,19 @@ def preparar_territorio(arquivo):
         return terra & geometry_mask(poligonos, superficie.shape, grade["transform"], invert=True)
 
     cidade = mascara(projetadas)
-    bairro = mascara(boa_viagem)
+    indices = {}
+    for bairro, geometria in zip(bairros, projetadas):
+        nome = bairro["properties"]["EBAIRRNOME"]
+        if nome in indices:
+            raise ValueError(f"Bairro duplicado no ESIG: {nome}")
+        indices[nome] = np.flatnonzero(mascara([geometria]))
+    return bbox, grade, cidade, indices
+
+
+def preparar_territorio(arquivo):
+    bbox, grade, cidade, indices = territorios_esig(arquivo)
+    bairro = np.zeros_like(cidade)
+    bairro.flat[indices["BOA VIAGEM"]] = True
     if not bairro.any():
         raise ValueError("Boa Viagem sem área terrestre na grade")
     return bbox, grade, cidade, bairro
@@ -76,24 +86,35 @@ def converter_celsius(bruto, qa, escala, deslocamento):
 
 def resumo(mosaico, territorio):
     valores = mosaico[territorio]
+    if not valores.size:
+        return 0.0, None
     validos = valores[np.isfinite(valores)]
     return validos.size / valores.size, validos.mean() if validos.size else None
 
 
-def processar(item, grade, cidade, bairro, token):
-    (estacao, data), cenas = item
-    mosaico = np.full(cidade.shape, np.nan)
+def montar_mosaico(cenas, grade, forma, token):
+    mosaico = np.full(forma, np.nan)
     with rasterio.Env(**GDAL):
         for cena in sorted(cenas, key=lambda c: c["id"]):
             camada = temperatura(cena, grade, token)
             np.copyto(mosaico, camada, where=np.isnan(mosaico))
-    cb, tb = resumo(mosaico, bairro)
-    cr, tr = resumo(mosaico, cidade)
-    linha = dict(data=data, estacao=estacao, cenas=";".join(sorted(c["id"] for c in cenas)),
-                 cobertura_bairro=cb, cobertura_recife=cr,
-                 aceita_50=int(min(cb, cr) >= 0.5), bairro_c=tb, recife_c=tr,
-                 anomalia_c=tb - tr if min(cb, cr) >= 0.5 else None)
-    print(data, f"bairro {cb:.0%}, Recife {cr:.0%}", flush=True)
+    return mosaico
+
+
+def linha_passagem(data, estacao, cenas, resumo_bairro, resumo_recife):
+    cb, tb = resumo_bairro
+    cr, tr = resumo_recife
+    aceita = min(cb, cr) >= 0.5
+    return dict(data=data, estacao=estacao, cenas=";".join(sorted(c["id"] for c in cenas)),
+                cobertura_bairro=cb, cobertura_recife=cr, aceita_50=int(aceita),
+                bairro_c=tb, recife_c=tr, anomalia_c=tb - tr if aceita else None)
+
+
+def processar(item, grade, cidade, bairro, token):
+    (estacao, data), cenas = item
+    mosaico = montar_mosaico(cenas, grade, cidade.shape, token)
+    linha = linha_passagem(data, estacao, cenas, resumo(mosaico, bairro), resumo(mosaico, cidade))
+    print(data, f"bairro {linha['cobertura_bairro']:.0%}, Recife {linha['cobertura_recife']:.0%}", flush=True)
     return linha, mosaico
 
 
