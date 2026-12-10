@@ -189,6 +189,7 @@ def test_data_excel_fora_do_periodo_e_reportada_sem_transformar_ovos_em_zero():
     ciclo1 = serie.query("ano_fonte == 2024 and ciclo == 1").iloc[0]
 
     assert qualidade["datas_coleta_invalidas"] == 1
+    assert qualidade["datas_leitura_invalidas"] == 0
     assert ciclo1["armadilhas_com_leitura"] == 2
     assert ciclo1["ovos_total"] == 5
 
