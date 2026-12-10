@@ -1,0 +1,61 @@
+{
+  "gerado_em": "2026-12-09T23:20:01.833119+00:00",
+  "git_sha": "60a61f6",
+  "issue": "US15",
+  "metodo": "faltantes e outliers (IQR 1,5) por fonte × variável × DS × ano",
+  "fontes": {
+    "sinan": "sinan_bairro_se_2016_2025.csv",
+    "chuva": "chuva_ds_se_2016_2025.csv",
+    "temperatura": "temperatura_se_2016_2025.csv",
+    "idh": "idh_atlas_2010.json",
+    "populacao": "idh_atlas_2010.json (proxy UDH)",
+    "territorio": "bairros_esig.geojson"
+  },
+  "cobertura": {
+    "chuva_total": 4176,
+    "chuva_faltantes": 1111,
+    "sinan_fora_lookup": {
+      "grafias": 33,
+      "casos": 36
+    }
+  },
+  "pendencias": [
+    {
+      "id": "US08",
+      "descricao": "População oficial (Censo 2022)",
+      "impacto": "população é proxy 2010 do Atlas"
+    },
+    {
+      "id": "US12",
+      "descricao": "Ovitrampas (IPO/IDO)",
+      "impacto": "sem dado na base; não há fonte a auditar"
+    },
+    {
+      "id": "US11",
+      "descricao": "LST / zonas de calor",
+      "impacto": "sem dado na base; não há fonte a auditar"
+    },
+    {
+      "id": "US13",
+      "descricao": "Intermitência de água",
+      "impacto": "sem dado na base; não há fonte a auditar"
+    }
+  ],
+  "limitacoes": [
+    "Chuva ausente é falha de cobertura (1.111 de 4.176 registros), não zero.",
+    "2020 tem 1.651 casos, compatível com subnotificação/COVID.",
+    "População é proxy 2010; incidência muda quando a US08 chegar.",
+    "Outliers por IQR são sensíveis à distribuição assimétrica de casos e chuva."
+  ],
+  "bibliotecas": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "saidas": [
+    "us15_faltantes_heatmap.png",
+    "us15_meta.json",
+    "us15_outliers_heatmap.png",
+    "us15_qualidade.csv",
+    "us15_resumo_fonte.csv"
+  ]
+}

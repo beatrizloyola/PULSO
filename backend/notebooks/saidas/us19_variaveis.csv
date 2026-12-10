@@ -1,0 +1,14 @@
+variavel,fonte,disponivel,metrica,valor,q_bh,vif,decisao,justificativa,condicao
+chuva_mm,US05,True,rho (melhor lag),0.1898111473694752,0.0067946044792677,,entra,associação defasada no lag 2,"q<0,05 e |rho|>=0,10 em ao menos um lag 0–8"
+temp_media,US10,True,—,,,,sai,"sem associação defasada com q<0,05 e |rho|>=0,10","q<0,05 e |rho|>=0,10 em ao menos um lag 0–8"
+idh,territorial,True,rho,-0.3422976898716802,0.0015393820810337,1.1167126571063166,entra_estratificador,territorial significativo e invariante no tempo,"q<0,05, |rho|>=0,20 e VIF<=5"
+log1p_densidade,territorial,True,rho,-0.2233934183433876,0.0532681507055341,1.8463501801510496,sai,sem associação significativa com a incidência média,"q<0,05 e |rho|>=0,20"
+log1p_zeis,territorial,True,rho,0.3308829085414595,0.0021467473110211,7.833259599976206,sai_colinearidade,VIF=7.8 > 5; colinear com outra variável territorial,VIF <= 5 para entrar
+log1p_area,territorial,True,rho,0.4173319365675685,7.496909862778826e-05,2.180971757941054,entra_estratificador,territorial significativo e invariante no tempo,"q<0,05, |rho|>=0,20 e VIF<=5"
+vulnerabilidade_score,territorial,True,rho,0.3589101976617552,0.0008909367957119,8.031199169052528,entra_estratificador,representante do par colinear (maior |rho|); entra como estratificador,VIF <= 5 para entrar
+sin_woy,derivado,True,—,,,,entra,desenho de sazonalidade (série temporal),sempre entram
+cos_woy,derivado,True,—,,,,entra,desenho de sazonalidade (série temporal),sempre entram
+casos_lag1,US04,True,—,,,,sai,"persistência é baseline, não feature",desenho (persistência como baseline)
+ovitrampas,US12,False,—,,,,pendente,ovitrampas indisponível na base (aguarda US12),variável ausente
+lst,US11,False,—,,,,pendente,lst indisponível na base (aguarda US11),variável ausente
+intermitencia,US13,False,—,,,,pendente,intermitencia indisponível na base (aguarda US13),variável ausente

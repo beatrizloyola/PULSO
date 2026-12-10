@@ -10,15 +10,16 @@ Fontes:
   descartados, 2016-2025.
 - **US05**: ``chuva_ds_se_2016_2025.csv``, chuva por DS e semana.
 - **US10**: ``temperatura_se_2016_2025.csv``, temperatura municipal por semana.
-- **US09**: ``idh_atlas_2010.json``. A população das UDHs é usada como
-  *proxy* 2010 enquanto a US08 (Censo 2022) não chega.
+- **US08**: ``censo_2022_bairro.json``, população residente do Censo 2022
+  (IBGE) por bairro.
+- **US09**: ``idh_atlas_2010.json``, IDH 2010 por bairro.
 
 Sobre a população:
-    ``carregar_populacao_proxy()`` divide a população de cada UDH igualmente
-    entre seus bairros, a mesma regra documentada no JSON do Atlas. O
-    resultado cobre os 94 bairros e soma 1.537.704. NÃO é a US08 e não deve
-    ser tratado como população oficial; quando a US08 chegar, troque apenas
-    esta função.
+    ``carregar_populacao()`` lê o Censo 2022 já agregado por bairro pelo IBGE
+    (``scripts/build_censo_2022.py``). Cobre os 94 bairros e soma 1.488.920,
+    o total municipal publicado. Substitui o proxy 2010 das UDHs, que dividia a
+    população de cada UDH igualmente entre os bairros e chegava a inflar
+    bairros pequenos em até 8 vezes (ex.: Jaqueira, 11.249 × 1.342).
 """
 from __future__ import annotations
 
@@ -35,11 +36,12 @@ CASOS_HISTORICO = _comum.DATA_DIR / "sinan_bairro_se_2016_2025.csv"
 CHUVA_DS = _comum.DATA_DIR / "chuva_ds_se_2016_2025.csv"
 TEMPERATURA = _comum.DATA_DIR / "temperatura_se_2016_2025.csv"
 IDH_ATLAS = _comum.DATA_DIR / "idh_atlas_2010.json"
+CENSO_2022 = _comum.DATA_DIR / "censo_2022_bairro.json"
 
 FONTE_CASOS = "US04 SINAN 2016-2025 (casos não descartados)"
-FONTE_POPULACAO = "proxy 2010 (Atlas/UDH via US09); US08 pendente"
-REGRA_POPULACAO = "população da UDH dividida igualmente entre seus bairros"
-ANO_POPULACAO = 2010
+FONTE_POPULACAO = "Censo 2022 (IBGE, US08)"
+REGRA_POPULACAO = "população residente (v0001) agregada por bairro pelo IBGE"
+ANO_POPULACAO = 2022
 
 COLUNAS_BAIRRO = [
     "key", "bairro_id", "bairro", "ds", "rpa",
@@ -141,65 +143,45 @@ def carregar_idh() -> pd.DataFrame:
     ].sort_values("key").reset_index(drop=True)
 
 
-def carregar_populacao_proxy() -> pd.DataFrame:
-    """População por bairro como proxy 2010 (US08 pendente).
+def carregar_populacao() -> pd.DataFrame:
+    """População residente por bairro do Censo 2022 (US08).
 
-    A regra é a mesma do Atlas: a população da UDH é dividida igualmente entre
-    os bairros listados nela. O campo ``fonte`` deixa explícito que não é a
-    US08; a troca pela população oficial deve acontecer só nesta função.
+    Valida que os 94 bairros do lookup estão cobertos e que a soma bate com o
+    total municipal gravado pelo ``build_censo_2022``.
     """
-    idh = _ler_json(IDH_ATLAS, "idh_atlas_2010.json")
-    udhs = idh.get("udhs")
-    if not isinstance(udhs, list) or not udhs:
-        raise ValueError("idh_atlas_2010.json sem a lista 'udhs'")
+    censo = _ler_json(CENSO_2022, "censo_2022_bairro.json; gere com scripts/build_censo_2022.py")
+    bairros = censo.get("bairros")
+    if not isinstance(bairros, dict) or not bairros:
+        raise ValueError("censo_2022_bairro.json sem o mapa 'bairros'")
 
-    linhas = []
-    for udh in udhs:
-        populacao = udh.get("populacao")
-        bairros = udh.get("bairros")
-        if not isinstance(bairros, list) or not bairros:
-            raise ValueError(f"UDH {udh.get('id')} sem bairros")
-        if populacao is None or float(populacao) < 0:
-            raise ValueError(f"UDH {udh.get('id')} com população inválida")
-        cota = float(populacao) / len(bairros)
-        for nome in bairros:
-            linhas.append({
-                "key": _comum.normalizar(nome),
-                "populacao": cota,
-                "udh_id": udh.get("id"),
-            })
-
-    pop = (
-        pd.DataFrame(linhas)
-        .groupby("key", as_index=False)
-        .agg(populacao=("populacao", "sum"), n_udhs=("udh_id", "nunique"))
-    )
+    pop = pd.DataFrame([
+        {"key": _comum.normalizar(chave), "populacao": float(valores.get("populacao") or 0)}
+        for chave, valores in bairros.items()
+    ])
     if pop["key"].duplicated().any():
-        raise ValueError("população proxy tem chave de bairro duplicada")
+        raise ValueError("Censo 2022 tem chave de bairro duplicada")
     if (pop["populacao"] <= 0).any():
-        raise ValueError("população proxy tem bairro com população <= 0")
+        raise ValueError("Censo 2022 tem bairro com população <= 0")
 
     bairros_df = carregar_bairros()[["key", "bairro_id", "bairro"]]
     resultado = bairros_df.merge(pop, on="key", how="outer", indicator=True)
     fora = resultado[resultado["_merge"] != "both"]
     if not fora.empty:
         nomes = sorted(fora["key"].tolist())
-        raise ValueError(f"população proxy e lookup não cobrem os mesmos bairros: {nomes}")
+        raise ValueError(f"Censo 2022 e lookup não cobrem os mesmos bairros: {nomes}")
 
-    total_esperado = (idh.get("cobertura") or {}).get("populacao_udhs")
-    if total_esperado is not None:
-        total = float(resultado["populacao"].sum())
-        if not np.isclose(total, float(total_esperado), rtol=1e-9, atol=1e-6):
-            raise ValueError(
-                f"população proxy soma {total:.0f}; esperado {float(total_esperado):.0f}"
-            )
+    total_esperado = (censo.get("cobertura") or {}).get("populacao_municipio")
+    if total_esperado is not None and int(resultado["populacao"].sum()) != int(total_esperado):
+        raise ValueError(
+            f"Censo 2022 soma {resultado['populacao'].sum():.0f}; "
+            f"total municipal {int(total_esperado)}"
+        )
 
     resultado["fonte"] = FONTE_POPULACAO
     resultado["regra"] = REGRA_POPULACAO
     resultado["ano_referencia"] = ANO_POPULACAO
     return resultado[
-        ["key", "bairro_id", "bairro", "populacao", "n_udhs",
-         "fonte", "regra", "ano_referencia"]
+        ["key", "bairro_id", "bairro", "populacao", "fonte", "regra", "ano_referencia"]
     ].sort_values("key").reset_index(drop=True)
 
 
@@ -407,7 +389,7 @@ def montar_painel_semanal(
     casos = carregar_casos_semanais(caminho_casos)
     chuva = carregar_chuva_ds(caminho_chuva)
     temperatura = carregar_temperatura(caminho_temperatura)
-    populacao = carregar_populacao_proxy()
+    populacao = carregar_populacao()
 
     semanas = sorted(
         set(casos["semana"].astype(int))

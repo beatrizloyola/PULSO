@@ -1,0 +1,11 @@
+nivel,nivel_risco,n,total_semanas,pct
+bairro,abaixo,1563,49068,3.19
+bairro,alto,5940,49068,12.11
+bairro,atencao,2976,49068,6.07
+bairro,esperado,33721,49068,68.72
+bairro,historico_insuficiente,4868,49068,9.92
+ds,abaixo,985,4176,23.59
+ds,alto,868,4176,20.79
+ds,atencao,654,4176,15.66
+ds,esperado,1653,4176,39.58
+ds,historico_insuficiente,16,4176,0.38

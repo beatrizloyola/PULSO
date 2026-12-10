@@ -64,6 +64,12 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `sp2_glm_contagem.ipynb` | GLM Poisson vs binomial negativa + offset | comparação de modelos, IRR, validação temporal |
 | `sp4_moran_lisa.ipynb` | Moran global + LISA (2024) | mapa LISA, GeoJSON classificado, diagrama de Moran |
 | `sp5_clusters_k.ipynb` | Ward, silhouette e escolha de k | dendrograma, silhouette, mapa de perfis, tabela de k |
+| `../scripts/gerar_qualidade.py` | US15: relatório de qualidade por fonte/DS/ano | `us15_qualidade.csv`, `us15_resumo_fonte.csv`, heatmaps e `us15_meta.json` |
+| `../scripts/gerar_eda.py` | US16: EDA por DS (séries, STL, anos epidêmicos) | `us16_series_ds.csv`, `us16_decomposicao.csv`, `us16_anos.csv`, figuras e `us16_meta.json` |
+| `../scripts/gerar_correlacao_transversal.py` | US18: correlação territorial e VIF | `us18_correlacoes.csv`, `us18_vif.csv`, figuras e `us18_meta.json` |
+| `../scripts/gerar_correlacao_defasada.py` | US17: CCF dessazonalizada por DS (lags 0–8) | `us17_correlacoes.csv`, `us17_resumo.csv`, heatmap e `us17_meta.json` |
+| `../scripts/gerar_canal_endemico.py` | US22: canal endêmico por bairro e DS | `us22_canal_endemico.csv`, `us22_resumo.csv`, figura e `us22_meta.json` |
+| `../scripts/gerar_selecao.py` | US19: seleção de variáveis (entram/saem) | `us19_variaveis.csv` e `us19_meta.json` |
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
@@ -75,6 +81,99 @@ jupyter nbconvert --to notebook --execute --inplace \
 
 Figuras, tabelas e GeoJSON vão para `notebooks/saidas/`. Os resumos de 1 página
 ficam em [`docs/spikes/`](../../docs/spikes/).
+
+## US15 — qualidade de dados
+
+O script `scripts/gerar_qualidade.py` audita faltantes e outliers (IQR 1,5) por
+fonte × variável × DS × ano, lendo as fontes versionadas (SINAN, chuva,
+temperatura, IDH, população proxy e território):
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_qualidade.py
+```
+
+Regras centrais: chuva ausente é falha de cobertura (não zero); caso ausente no
+SINAN é zero (não faltante); população usa o Censo 2022, nunca o placeholder.
+Resumo e limitações em
+[`docs/spikes/US15-qualidade-dados.md`](../../docs/spikes/US15-qualidade-dados.md).
+
+## US16 — EDA por Distrito Sanitário
+
+O script `scripts/gerar_eda.py` monta as séries semanais por DS, roda a
+decomposição STL e compara os anos com o critério de epidemia do data card
+(total anual ≥ p75 de 2016–2025):
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_eda.py
+```
+
+Anos epidêmicos: **2016, 2021 e 2025**. Resumo em
+[`docs/spikes/US16-eda-por-ds.md`](../../docs/spikes/US16-eda-por-ds.md).
+
+## US17 — correlação defasada
+
+O script `scripts/gerar_correlacao_defasada.py` calcula a CCF dessazonalizada
+(Spearman, lags 0–8) entre casos e chuva/temperatura por DS, com BH:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_correlacao_defasada.py
+# opcional: ovitrampas
+python scripts/gerar_correlacao_defasada.py --ovitrampas /caminho/ovitrampas.csv
+```
+
+Ovitrampas (US12) não existem na base e ficam como pendência. Resumo em
+[`docs/spikes/US17-correlacao-defasada.md`](../../docs/spikes/US17-correlacao-defasada.md).
+
+## US18 — correlação transversal
+
+O script `scripts/gerar_correlacao_transversal.py` calcula Spearman por bairro
+(n = 94) entre variáveis territoriais e a incidência média, com BH e VIF:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_correlacao_transversal.py
+```
+
+LST (US11) e intermitência (US13) não existem na base e ficam como pendência.
+Resumo em
+[`docs/spikes/US18-correlacao-transversal.md`](../../docs/spikes/US18-correlacao-transversal.md).
+
+## US22 — canal endêmico
+
+O script `scripts/gerar_canal_endemico.py` calcula limiares semanais de
+incidência (p25/p75/p90) nos anos de referência e rotula cada semana por bairro
+e por DS:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_canal_endemico.py
+```
+
+Anos de referência: 2017, 2018, 2019, 2021, 2022 e 2023 (excluem 2016 epidêmico,
+2020 COVID e 2024–2025). Resumo em
+[`docs/spikes/US22-canal-endemico.md`](../../docs/spikes/US22-canal-endemico.md).
+
+## US19 — seleção de variáveis
+
+O script `scripts/gerar_selecao.py` consolida as evidências da US17/US18 em
+critérios ex-ante e produz a lista de variáveis que entram e saem:
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_selecao.py
+```
+
+A lista final precisa da aprovação do orientador (Diego, 19/11/2026). Resumo em
+[`docs/spikes/US19-selecao-variaveis.md`](../../docs/spikes/US19-selecao-variaveis.md).
 
 ## US20 — hotspots por temporada
 
@@ -111,8 +210,7 @@ python scripts/gerar_perfis.py --n-bootstrap 100
 
 O padrão é k=2..8, 30 reamostragens de bootstrap e seed 42. Casos e incidência
 ficam fora da clusterização e entram só na validação externa (Kruskal-Wallis).
-A população é o **proxy 2010** do Atlas enquanto a US08 não chega: a incidência
-e os casos/km² serão recalculados automaticamente quando o denominador mudar.
+A população é a do **Censo 2022** (US08), usada na incidência e nos casos/km².
 Resumo e handoff para a US30 em
 [`docs/spikes/US21-perfis-territoriais.md`](../../docs/spikes/US21-perfis-territoriais.md).
 
@@ -139,27 +237,22 @@ perde da persistência em todos os folds, então **não** é promovido para serv
 (US26). Resumo e handoff em
 [`docs/spikes/US24-glm-binomial-negativa.md`](../../docs/spikes/US24-glm-binomial-negativa.md).
 
-## População (opção A)
+## População
 
-Enquanto a US08 (Censo 2022) não chega, `_comum.carregar_populacao()` devolve
-**1 habitante por bairro**. Consequências:
+As análises por bairro usam o **Censo 2022** (US08) via
+`analise_bairro.carregar_populacao()`: população residente agregada por bairro
+pelo IBGE, 94 bairros, soma 1.488.920 (total municipal). Ela substituiu o proxy
+2010 das UDHs, que dividia a população de cada UDH igualmente entre os bairros
+e chegava a errar por um fator de 8 nos bairros pequenos (ver o
+[cartão do proxy](../../docs/governanca/populacao_proxy_data_card.md)).
 
-- SP-2: `offset = log(1) = 0`; a leitura é de contagem, não de taxa.
-- SP-4: o LISA roda sobre casos; o padrão espacial é o mesmo de uma taxa com
-  denominador constante, mas bairros populosos são favorecidos.
-- SP-5: não há densidade; usamos área como proxy.
-- US20: o LISA roda sobre casos; a classificação HH/LL é invariante a um
-  denominador constante, mas a leitura de risco por bairro não é.
-- US21: a população vem do proxy 2010 (`carregar_populacao_proxy`) e entra na
-  incidência e nos casos/km²; é o único ponto a trocar quando a US08 chegar.
-- US24: o offset é `log(população proxy 2010)`; a taxa e os coeficientes serão
-  recalculados quando o denominador oficial chegar.
+Os resultados já gravados em `saidas/` registram em `fonte_populacao` qual
+denominador foi usado; os que dizem "proxy 2010" são anteriores à troca e
+mudam quando o script for executado de novo.
 
-Quando a tabela oficial existir, troque **apenas** a implementação de
-`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`) e a
-de `analise_bairro.carregar_populacao_proxy()`. Nenhuma fórmula dos notebooks
-muda. Reexecute os três notebooks, a US20, a US21 e a US24, e atualize os
-resumos.
+Os notebooks dos spikes SP-2 e SP-4 continuam com `_comum.carregar_populacao()`,
+o placeholder de **1 habitante por bairro**: são registro do spike e não devem
+ser usados como denominador em análises novas.
 
 ## Regras
 

@@ -125,6 +125,34 @@ de `bairros` conta quantas das UDHs daquele bairro são compartilhadas dessa
 forma; vários bairros com esse campo > 0 vão exibir o mesmo IDH entre si
 (ex.: Santana, Poço e Casa Forte, que caem na mesma UDH).
 
+## Ovitrampas (SMS/GEVACZ)
+
+O adaptador `app/ingestao/ovitrampas.py` normaliza as planilhas GEVACZ de 2024,
+2025 (XLS por DS) e 2026 (XLSX geral). Para regenerar os arquivos agregados,
+extraia somente as planilhas OVT para `app/data/cache/ovitrampas_sms/` e rode:
+
+```bash
+cd backend
+python scripts/build_ovitrampas.py
+```
+
+Também é possível apontar para outra pasta com `--input-dir` e para uma pasta
+de saída com `--output-dir`. `--as-of AAAA-MM-DD` fixa o corte temporal (por
+padrão, a data local da execução); ovos/status com coleta ou leitura futura
+ficam fora dos indicadores, mas as armadilhas listadas continuam na cobertura.
+O script gera IPO/IDO por bairro e ciclo, cobertura por DS e ciclo e um relatório
+de qualidade em `app/data/`.
+
+Os arquivos de origem permanecem locais e ignorados pelo Git. Matrículas,
+identificadores de armadilha, endereços e coordenadas não são exportados; a
+agregação usa o território canônico do PULSO. Status F/E/R/D são reportados como
+indisponibilidades explícitas; ovos ausentes permanecem ausentes, nunca viram
+zero. `ano_fonte` é o rótulo anual dos XLS 2024/2025 ou a coluna `ANO` do XLSX
+2026, não o ano inferido das datas. Datas inválidas ou a mais de um ano desse
+rótulo ficam ausentes e são contabilizadas; as contagens de ovos são preservadas.
+Fórmulas, deduplicação, cobertura, ciclos vazios e divergências de DS estão
+documentados no [cartão de dados de ovitrampas](../docs/data-cards/ovitrampas.md).
+
 ## Variáveis de ambiente
 
 ```bash

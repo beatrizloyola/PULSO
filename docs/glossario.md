@@ -80,18 +80,23 @@ posteriores seguem o mesmo caminho.
   e população do Censo 2022 agregada de setor censitário → bairro → DS (US08). Em
   modelos de contagem, a população entra como offset `log(população)` (SP-2/US24).
 - **Contexto:** Análise de Risco (consome casos de Vigilância e população de Socioterritorial).
-- **Não confundir:** **contagem de casos** (sem denominador). Enquanto a US08 não
-  chega, SP-4, SP-5, US20 e o modelo atual usam contagem, que favorece bairros
-  populosos. Uma tela que mostre contagem não deve rotulá-la como incidência.
-- **Status:** definido, a implementar (US08).
+- **Não confundir:** **contagem de casos** (sem denominador). SP-4, SP-5, US20 e
+  o modelo de previsão atual usam contagem, que favorece bairros populosos; uma
+  tela que mostre contagem não deve rotulá-la como incidência.
+- **Status:** população/densidade do Censo 2022 disponíveis por bairro e DS
+  (US08 — `app/services/censo.py`, [cartão de dados](data-cards/censo_2022.md));
+  `GET /risco/distritos` já calcula `incidencia_prevista` por DS a partir da
+  população oficial (quando `censo_2022_bairro.json` está disponível). O
+  cálculo nos notebooks/modelos preditivos segue pendente para as histórias de
+  modelagem.
 
 ### Densidade demográfica
 
 - **Definição:** quantidade média de habitantes por quilômetro quadrado em um território (bairro, DS ou município).
 - **Unidade:** `hab/km²`.
-- **Cálculo:** `densidade = população / área_km²`, com população residente (`v0001`) e área (`AREA_KM2`) do Censo Demográfico 2022 (IBGE) agregadas de setor censitário → bairro → DS (US08).
+- **Cálculo:** `densidade = população / área_km²`, com população residente e área do Censo Demográfico 2022 (IBGE, tabela "Agregados por Bairro") agregadas por bairro e DS (US08).
 - **Contexto:** Socioterritorial.
-- **No código:** `backend/scripts/build_censo_2022.py` (`censo_2022.json`) e `backend/app/services/socioterritorial.py` (`populacao_por_bairro`, `populacao_por_ds`); campo `densidade_hab_km2`.
+- **No código:** `backend/scripts/build_censo_2022.py` (`censo_2022_bairro.json`) e `backend/app/services/censo.py` (`por_bairro`, `por_ds`; campo `densidade_hab_km2`).
 - **Não confundir:** **população absoluta** (total de habitantes sem divisão pela área) e **IDO** (índice de densidade de ovos em ovitrampas).
 - **Status:** em uso (US08).
 
@@ -222,7 +227,10 @@ ou DS. Contexto: Território.
 ### Setor censitário
 
 Menor unidade do Censo 2022 (IBGE). Serve apenas para agregar população e
-densidade até o bairro (US08). Em `TerritorioId`, `setor_censitario` é opcional até lá.
+densidade até o bairro (US08). A agregação setor → bairro é a oficial do
+próprio IBGE (tabela "Agregados por Bairro"); o PULSO não lê setores
+individualmente, por isso `TerritorioId.setor_censitario` continua opcional e
+sem uso no código — a granularidade de setor não chega a ser representada.
 
 ### Caso provável
 

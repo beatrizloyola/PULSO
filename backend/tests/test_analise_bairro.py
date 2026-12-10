@@ -24,17 +24,17 @@ def test_bairros_cobrem_94_unidades_e_8_ds():
     assert bairros["key"].notna().all()
 
 
-def test_populacao_proxy_cobre_94_bairros_e_soma_2010():
-    populacao = analise_bairro.carregar_populacao_proxy()
+def test_populacao_censo_cobre_94_bairros_e_soma_o_total_municipal():
+    populacao = analise_bairro.carregar_populacao()
 
     assert len(populacao) == 94
     assert populacao["key"].is_unique
     assert (populacao["populacao"] > 0).all()
-    assert populacao["populacao"].sum() == pytest.approx(1_537_704, rel=1e-9)
-    assert populacao["fonte"].nunique() == 1
-    assert "proxy" in populacao["fonte"].iloc[0].lower()
-    assert (populacao["ano_referencia"] == 2010).all()
-    assert populacao["regra"].str.contains("UDH").all()
+    assert populacao["populacao"].sum() == 1_488_920
+    assert (populacao["fonte"] == analise_bairro.FONTE_POPULACAO).all()
+    assert (populacao["ano_referencia"] == 2022).all()
+    # O proxy 2010 dava 11.249 à Jaqueira; o Censo conta 1.342.
+    assert populacao.set_index("key").loc["JAQUEIRA", "populacao"] == 1_342
 
 
 def test_idh_cobre_os_mesmos_94_bairros():

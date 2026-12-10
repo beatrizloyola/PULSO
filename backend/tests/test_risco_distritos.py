@@ -2,7 +2,7 @@ import json
 import pandas as pd
 import pytest
 
-from app.services import socioterritorial
+from app.services import censo
 from app.shared.territorio import normalizar_nome_bairro, todos_territorios
 
 NIVEIS_VALIDOS = {"baixo", "moderado", "alto", "critico"}
@@ -12,13 +12,13 @@ IMPACTOS_VALIDOS = {"positivo", "neutro", "negativo"}
 @pytest.fixture(autouse=True)
 def _limpar_cache_censo():
     """Isola o cache em memória do Censo 2022 entre testes."""
-    socioterritorial._cache_censo["dados"] = None
-    socioterritorial._cache_censo["assinatura"] = None
-    socioterritorial._avisou_ausencia_censo = False
+    censo._cache["dados"] = None
+    censo._cache["assinatura"] = None
+    censo._avisou_ausencia = False
     yield
-    socioterritorial._cache_censo["dados"] = None
-    socioterritorial._cache_censo["assinatura"] = None
-    socioterritorial._avisou_ausencia_censo = False
+    censo._cache["dados"] = None
+    censo._cache["assinatura"] = None
+    censo._avisou_ausencia = False
 
 
 @pytest.fixture(scope="module")
@@ -74,7 +74,7 @@ def test_risco_distritos_contrato_padrao(client):
     assert cobertura["semanas_consolidadas"] is False
     assert cobertura["coletado_em"] is None
     assert isinstance(cobertura["avisos"], list) and cobertura["avisos"]
-    censo_ok = socioterritorial.censo_disponivel()
+    censo_ok = censo.disponivel()
     if censo_ok:
         assert cobertura["fontes_disponiveis"] == ["SINAN", "APAC", "Open-Meteo", "Censo2022"]
         assert cobertura["fontes_ausentes"] == ["Ovitrampas", "Compesa"]
@@ -166,7 +166,7 @@ def test_risco_distritos_semana_invalida_retorna_400(client):
 
 
 def test_risco_distritos_sem_censo_2022(client, tmp_path, monkeypatch):
-    monkeypatch.setattr(socioterritorial, "CENSO_FILE", tmp_path / "ausente.json")
+    monkeypatch.setattr(censo, "CENSO_FILE", tmp_path / "ausente.json")
 
     health = client.get("/health").get_json()
     assert health["censo_2022_disponivel"] is False
@@ -181,25 +181,23 @@ def test_risco_distritos_sem_censo_2022(client, tmp_path, monkeypatch):
 
 
 def test_risco_distritos_com_censo_2022_calcula_incidencia(client, tmp_path, monkeypatch):
-    censo_file = tmp_path / "censo_2022.json"
+    censo_file = tmp_path / "censo_2022_bairro.json"
     censo_payload = {
         "ano_referencia": 2022,
         "fonte": "IBGE Censo 2022",
-        "bairros": {"AFLITOS": {"populacao": 1000, "area_km2": 0.5, "densidade_hab_km2": 2000.0, "setores": 1, "ds": "3", "rpa": "RPA 2"}},
+        "bairros": {"AFLITOS": {"populacao": 1000, "area_km2": 0.5, "densidade_hab_km2": 2000.0}},
         "distritos": {
             str(i): {
                 "populacao": i * 100_000,
                 "area_km2": float(i * 10),
                 "densidade_hab_km2": 10_000.0,
-                "setores": 10,
                 "bairros": 10,
-                "rpa": "RPA 1",
             }
             for i in range(1, 9)
         },
     }
     censo_file.write_text(json.dumps(censo_payload), encoding="utf-8")
-    monkeypatch.setattr(socioterritorial, "CENSO_FILE", censo_file)
+    monkeypatch.setattr(censo, "CENSO_FILE", censo_file)
 
     health = client.get("/health").get_json()
     assert health["censo_2022_disponivel"] is True

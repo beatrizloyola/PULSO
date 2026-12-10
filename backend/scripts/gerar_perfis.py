@@ -423,14 +423,6 @@ def _montar_meta(
         },
         "pendencias": [
             {
-                "id": "US08",
-                "descricao": "População oficial (Censo 2022)",
-                "impacto": (
-                    "população é proxy 2010 do Atlas; incidência e casos/km², "
-                    "e portanto a validação externa, mudam quando a US08 chegar"
-                ),
-            },
-            {
                 "id": "US18",
                 "descricao": "Correlação transversal e VIF (densidade, IDH, LST, intermitência)",
                 "impacto": "variáveis territoriais adicionais podem mudar o k e os nomes",

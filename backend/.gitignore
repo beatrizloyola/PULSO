@@ -1,4 +1,4 @@
 
 app/data/*
 !app/data/cache
-!app/data/censo_2022.json
+app/data/cache/ovitrampas_sms/

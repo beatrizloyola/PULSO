@@ -1,0 +1,50 @@
+{
+  "gerado_em": "2026-12-09T23:40:23.522617+00:00",
+  "git_sha": "9c7b550",
+  "issue": "US22",
+  "metodo": "canal endêmico por percentis (p25/p75/p90) da incidência semanal dos anos de referência",
+  "anos_referencia": [
+    2017,
+    2018,
+    2019,
+    2021,
+    2022,
+    2023
+  ],
+  "criterio_historico_insuficiente": "casos de referência < 10 ou < 3 anos com caso",
+  "justificativa_anos": [
+    "2016 é epidêmico (13.375 casos) e inflaria o limite superior.",
+    "2020 tem subnotificação/COVID.",
+    "2024–2025 ficam fora para permitir leitura do período recente."
+  ],
+  "sensibilidade": [
+    "média ± 2 desvios-padrão",
+    "p95"
+  ],
+  "aprovacao": "pendente — método e anos de referência precisam do orientador",
+  "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
+  "n_bairros": 94,
+  "n_ds": 8,
+  "pendencias": [
+    {
+      "id": "US08",
+      "descricao": "População oficial (Censo 2022)",
+      "impacto": "incidência usa o proxy 2010"
+    }
+  ],
+  "limitacoes": [
+    "Limiares por bairro são ruidosos (poucos casos por semana).",
+    "Rótulo do DS vem da série agregada do DS, não da soma dos bairros.",
+    "Método e anos dependem de aprovação do orientador."
+  ],
+  "bibliotecas": {
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "saidas": [
+    "us22_canal_ds.png",
+    "us22_canal_endemico.csv",
+    "us22_meta.json",
+    "us22_resumo.csv"
+  ]
+}
