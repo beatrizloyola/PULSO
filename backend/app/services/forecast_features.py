@@ -8,17 +8,31 @@ import pandas as pd
 from epiweeks import Week
 
 from app import config
-from app.services import apac_client, data_sync
+from app.services import apac_client, data_sync, socioterritorial
 
 HORIZONTES = [1, 2, 3, 4]
 
+# US25: idh (US19, estratificador territorial aprovado) substitui hist (lista
+# manual de bairros do hackathon, sem ganho medido). casos/casos_lag1-3/
+# roll4_mean/trend ficam como variáveis de PREVISÃO (não de explicação — a
+# US19 os tirou como critério para o GLM explicativo da US24, não para o
+# forecaster; ver docs/spikes/US25-xgboost-novas-variaveis.md).
 FEATURES: List[str] = [
     "casos", "casos_lag1", "casos_lag2", "casos_lag3", "roll4_mean", "trend",
     "chuva_mm", "chuva_lag2", "chuva_lag4", "chuva_roll4",
     "temp_media", "temp_max", "temp_roll4",
     "sin_woy", "cos_woy",
-    "vuln", "hist", "vizinhos_ds",
+    "vuln", "idh", "vizinhos_ds",
 ]
+
+# Chuva/temperatura históricas (US05/US10 2016-2025) para anos sem cache vivo
+# da APAC (que só cobre o período corrente, ver DATA_START_YEAR). Chuva: média
+# dos DS com semana completa, pelo menos a metade (corr. 0,99 com a APAC nos
+# anos em comum — ver docs/spikes/US25-xgboost-novas-variaveis.md).
+CHUVA_DS_HISTORICO_FILE = config.DATA_DIR / "chuva_ds_se_2016_2025.csv"
+TEMPERATURA_HISTORICO_FILE = config.DATA_DIR / "temperatura_se_2016_2025.csv"
+SINAN_HISTORICO_FILE = config.DATA_DIR / "sinan_bairro_se_2016_2025.csv"
+MIN_DS_COM_CHUVA_COMPLETA = 4
 
 
 def _norm(s) -> str:
@@ -41,13 +55,50 @@ def _aggregate_sinan(year: int) -> pd.DataFrame:
     return data_sync.normalize_sinan(df)[0]
 
 
+def _casos_ano_historico(year: int, bairros_norm: set) -> pd.DataFrame:
+    """Casos de um ano a partir do histórico US04 versionado (2016-2025), para
+    anos sem cache vivo (`dengue_{year}.csv`). Mesma normalização e junção
+    (inner, descarta variante sem bairro canônico) de `analise_bairro`."""
+    hist = pd.read_csv(SINAN_HISTORICO_FILE)
+    hist = hist[hist["ano"] == year].copy()
+    hist["bairro_norm"] = hist["bairro"].map(_norm)
+    hist = hist[hist["bairro_norm"].isin(bairros_norm)]
+    return hist.groupby(["bairro_norm", "semana"], as_index=False)["casos"].sum()
+
+
+def _clima_ano_historico(year: int) -> pd.DataFrame:
+    """Chuva (média dos DS com semana completa) + temperatura municipal de um
+    ano, a partir dos CSVs históricos (US05/US10), para anos sem cache vivo da
+    APAC (`apac_clima_semana_{year}.csv`)."""
+    chuva = pd.read_csv(CHUVA_DS_HISTORICO_FILE)
+    chuva = chuva[(chuva["semana"] // 100 == year) & chuva["completa"]]
+    cobertura = chuva.groupby("semana")["ds"].nunique()
+    semanas_validas = cobertura[cobertura >= MIN_DS_COM_CHUVA_COMPLETA].index
+    chuva_semana = (
+        chuva[chuva["semana"].isin(semanas_validas)]
+        .groupby("semana", as_index=False)["chuva_mm"].mean()
+    )
+    temp = pd.read_csv(TEMPERATURA_HISTORICO_FILE)
+    temp = temp[temp["semana"] // 100 == year]
+    return chuva_semana.merge(
+        temp[["semana", "temp_media", "temp_max"]], on="semana", how="inner"
+    )[["semana", "chuva_mm", "temp_media", "temp_max"]]
+
+
 def build_panel(anos: List[int] = None) -> pd.DataFrame:
     lookup = json.load(open(config.BAIRROS_LOOKUP_FILE, encoding="utf-8"))
     bairros = pd.DataFrame([{
         "bairro_id": b["id"], "bairro": b["nome"], "bairro_norm": _norm(b["nome"]),
         "ds": b["ds"], "rpa": b["rpa"], "vuln": b["vulnerabilidade_score"],
+        # "hist" não é mais feature do modelo (US25), mas o componente de
+        # explicabilidade "historico" do /prioridade (forecast_serving.py,
+        # app/main.py) ainda lê essa coluna do painel — mantém o contrato.
         "hist": b["historico_score"],
+        "idh": (socioterritorial.por_bairro(b["nome"]) or {}).get("idh"),
     } for b in lookup])
+    if bairros["idh"].isna().any():
+        faltando = bairros.loc[bairros["idh"].isna(), "bairro"].tolist()
+        raise ValueError(f"Bairros sem IDH (US09): {faltando}")
 
     snapshot = data_sync.load_snapshot()
     if snapshot is not None:
@@ -57,15 +108,29 @@ def build_panel(anos: List[int] = None) -> pd.DataFrame:
     else:
         meta = {}
         anos = anos or config.FORECAST_ANOS
-        frames, periods = [], []
+        bairros_norm = set(bairros["bairro_norm"])
+        frames, periods, climas = [], [], []
         for year in anos:
-            raw = pd.read_csv(config.CACHE_DIR / f"dengue_{year}.csv", sep=";", low_memory=False)
-            grouped, _, last = data_sync.normalize_sinan(raw)
+            cache_sinan = config.CACHE_DIR / f"dengue_{year}.csv"
+            if cache_sinan.exists():
+                raw = pd.read_csv(cache_sinan, sep=";", low_memory=False)
+                grouped, _, last = data_sync.normalize_sinan(raw)
+                periods.append((date(year, 1, 1), min(last, date(year, 12, 31))))
+            else:
+                # Histórico US04 2016-2025 já consolidado: trata o ano como
+                # inteiramente coberto (não é dado "ainda chegando").
+                grouped = _casos_ano_historico(year, bairros_norm)
+                periods.append((date(year, 1, 1), date(year, 12, 31)))
             frames.append(grouped)
-            periods.append((date(year, 1, 1), min(last, date(year, 12, 31))))
+
+            cache_clima = config.CACHE_DIR / f"apac_clima_semana_{year}.csv"
+            climas.append(
+                apac_client.get_clima_semana(year) if cache_clima.exists()
+                else _clima_ano_historico(year)
+            )
         casos = pd.concat(frames).groupby(["bairro_norm", "semana"], as_index=False)["casos"].sum()
         weeks_with_cases = data_sync.complete_case_weeks(periods)
-        clima = pd.concat([apac_client.get_clima_semana(y) for y in anos], ignore_index=True)
+        clima = pd.concat(climas, ignore_index=True)
     if clima["semana"].duplicated().any():
         raise ValueError("Clima: semanas duplicadas no histórico")
 

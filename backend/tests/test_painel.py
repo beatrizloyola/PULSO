@@ -10,6 +10,69 @@ from app.shared.painel_schema import (
 )
 
 
+def test_features_us25_troca_hist_por_idh():
+    assert "idh" in ff.FEATURES
+    assert "hist" not in ff.FEATURES
+    assert "casos_lag1" in ff.FEATURES  # casos defasados ficam como previsão (US25)
+
+
+def test_build_panel_mantem_hist_para_o_painel_de_prioridades():
+    # "hist" não é mais feature do forecaster, mas o /prioridade ainda lê essa
+    # coluna do painel para o componente "historico" (forecast_serving.py).
+    panel = ff.build_panel(config.FORECAST_ANOS)
+    assert "hist" in panel.columns
+    assert "idh" in panel.columns
+    assert panel["idh"].notna().all()
+
+
+def test_casos_ano_historico_normaliza_e_filtra_bairro_canonico(tmp_path, monkeypatch):
+    caminho = tmp_path / "sinan_historico.csv"
+    caminho.write_text(
+        "bairro,semana,casos,ano\n"
+        "AGUA FRIA,201601,8,2016\n"
+        "AGUA FRIA,201602,1,2017\n"  # outro ano, não deve entrar
+        "BAIRRO INEXISTENTE,201601,99,2016\n",  # sem bairro canônico, descartado
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ff, "SINAN_HISTORICO_FILE", caminho)
+
+    resultado = ff._casos_ano_historico(2016, {"AGUA FRIA"})
+
+    assert resultado.to_dict("records") == [
+        {"bairro_norm": "AGUA FRIA", "semana": 201601, "casos": 8}
+    ]
+
+
+def test_clima_ano_historico_exige_minimo_de_ds_completos(tmp_path, monkeypatch):
+    chuva = tmp_path / "chuva_ds.csv"
+    chuva.write_text(
+        "ds,semana,chuva_mm,completa\n"
+        "1,201601,10.0,True\n"
+        "2,201601,20.0,True\n"
+        "3,201601,30.0,False\n"  # incompleta, não entra na média
+        "1,201602,5.0,True\n"  # só 1 DS completo na semana 201602 (< mínimo)
+        "1,201701,1.0,True\n",  # outro ano
+        encoding="utf-8",
+    )
+    temp = tmp_path / "temperatura.csv"
+    temp.write_text(
+        "semana,temp_media,temp_max\n"
+        "201601,26.0,30.0\n"
+        "201602,27.0,31.0\n"
+        "201701,25.0,29.0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ff, "CHUVA_DS_HISTORICO_FILE", chuva)
+    monkeypatch.setattr(ff, "TEMPERATURA_HISTORICO_FILE", temp)
+    monkeypatch.setattr(ff, "MIN_DS_COM_CHUVA_COMPLETA", 2)
+
+    resultado = ff._clima_ano_historico(2016)
+
+    assert resultado.to_dict("records") == [
+        {"semana": 201601, "chuva_mm": 15.0, "temp_media": 26.0, "temp_max": 30.0}
+    ]
+
+
 @pytest.fixture(scope="module")
 def panel_cru():
     return ff.build_panel(config.FORECAST_ANOS)
