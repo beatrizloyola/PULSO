@@ -244,15 +244,15 @@ As análises por bairro usam o **Censo 2022** (US08) via
 pelo IBGE, 94 bairros, soma 1.488.920 (total municipal). Ela substituiu o proxy
 2010 das UDHs, que dividia a população de cada UDH igualmente entre os bairros
 e chegava a errar por um fator de 8 nos bairros pequenos (ver o
-[cartão do proxy](../../docs/governanca/populacao_proxy_data_card.md)).
+[cartão do Censo 2022](../../docs/governanca/censo_2022.md)).
 
-Os resultados já gravados em `saidas/` registram em `fonte_populacao` qual
-denominador foi usado; os que dizem "proxy 2010" são anteriores à troca e
-mudam quando o script for executado de novo.
+Os resultados em `saidas/` foram regenerados com o Censo 2022 e registram em
+`fonte_populacao` o denominador usado. Se algum artefato ainda disser
+"proxy 2010", ele é anterior à troca e deve ser reexecutado.
 
-Os notebooks dos spikes SP-2 e SP-4 continuam com `_comum.carregar_populacao()`,
-o placeholder de **1 habitante por bairro**: são registro do spike e não devem
-ser usados como denominador em análises novas.
+Os notebooks dos spikes SP-2 e SP-4 chamam `_comum.carregar_populacao()`, que
+também lê o Censo 2022. As saídas gravadas neles são históricas (anteriores à
+US08) e serão atualizadas se os notebooks forem reexecutados.
 
 ## Regras
 
