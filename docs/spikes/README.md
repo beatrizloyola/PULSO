@@ -83,7 +83,7 @@ essa tabela.
 
 | Pendência | História | Efeito |
 |---|---|---|
-| População por bairro | US08 | offset do SP-2 e da US24, incidência do SP-4 e da US20, densidade do SP-5 |
+| Reexecutar com o Censo 2022 | US08 (entregue) | o código já usa o Censo; as saídas gravadas de US15 a US24 ainda registram o proxy 2010 em `fonte_populacao` até cada script rodar de novo |
 | IDH | US09 | variável do SP-5; sensibilidade da US21 |
 | Ovitrampas (IPO/IDO) | US12 | variável da US17; ausente, a CCF fica só com clima |
 | Intermitência de água | US13 | variável do SP-5 / US21 e da US18; ausente |
@@ -94,8 +94,9 @@ essa tabela.
 | Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
 | DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 
-Enquanto a US08 não chega, os resultados das análises (SP-2, SP-4, SP-5, US20,
-US21 e US24) são **preliminares** e estão rotulados como tal nos resumos.
+Os resultados das análises que usam população (US15 a US24) foram gerados com
+o proxy 2010 e mudam quando forem executados de novo com o Censo 2022 (ver
+[`backend/notebooks/README.md`](../../backend/notebooks/README.md#população)).
 
 > O plano canônico continua em [`docs/Plano de ação PULSO (Scrum + DDD).md`](<../Plano de ação PULSO (Scrum + DDD).md>).
 > O link `docs/PLANEJAMENTO.md` citado nos cartões do Linear ainda não existe no

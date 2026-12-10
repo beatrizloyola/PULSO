@@ -95,7 +95,7 @@ python scripts/gerar_qualidade.py
 ```
 
 Regras centrais: chuva ausente é falha de cobertura (não zero); caso ausente no
-SINAN é zero (não faltante); população usa o proxy 2010, nunca o placeholder.
+SINAN é zero (não faltante); população usa o Censo 2022, nunca o placeholder.
 Resumo e limitações em
 [`docs/spikes/US15-qualidade-dados.md`](../../docs/spikes/US15-qualidade-dados.md).
 
@@ -210,8 +210,7 @@ python scripts/gerar_perfis.py --n-bootstrap 100
 
 O padrão é k=2..8, 30 reamostragens de bootstrap e seed 42. Casos e incidência
 ficam fora da clusterização e entram só na validação externa (Kruskal-Wallis).
-A população é o **proxy 2010** do Atlas enquanto a US08 não chega: a incidência
-e os casos/km² serão recalculados automaticamente quando o denominador mudar.
+A população é a do **Censo 2022** (US08), usada na incidência e nos casos/km².
 Resumo e handoff para a US30 em
 [`docs/spikes/US21-perfis-territoriais.md`](../../docs/spikes/US21-perfis-territoriais.md).
 
@@ -238,27 +237,22 @@ perde da persistência em todos os folds, então **não** é promovido para serv
 (US26). Resumo e handoff em
 [`docs/spikes/US24-glm-binomial-negativa.md`](../../docs/spikes/US24-glm-binomial-negativa.md).
 
-## População (opção A)
+## População
 
-Enquanto a US08 (Censo 2022) não chega, `_comum.carregar_populacao()` devolve
-**1 habitante por bairro**. Consequências:
+As análises por bairro usam o **Censo 2022** (US08) via
+`analise_bairro.carregar_populacao()`: população residente agregada por bairro
+pelo IBGE, 94 bairros, soma 1.488.920 (total municipal). Ela substituiu o proxy
+2010 das UDHs, que dividia a população de cada UDH igualmente entre os bairros
+e chegava a errar por um fator de 8 nos bairros pequenos (ver o
+[cartão do proxy](../../docs/governanca/populacao_proxy_data_card.md)).
 
-- SP-2: `offset = log(1) = 0`; a leitura é de contagem, não de taxa.
-- SP-4: o LISA roda sobre casos; o padrão espacial é o mesmo de uma taxa com
-  denominador constante, mas bairros populosos são favorecidos.
-- SP-5: não há densidade; usamos área como proxy.
-- US20: o LISA roda sobre casos; a classificação HH/LL é invariante a um
-  denominador constante, mas a leitura de risco por bairro não é.
-- US21: a população vem do proxy 2010 (`carregar_populacao_proxy`) e entra na
-  incidência e nos casos/km²; é o único ponto a trocar quando a US08 chegar.
-- US24: o offset é `log(população proxy 2010)`; a taxa e os coeficientes serão
-  recalculados quando o denominador oficial chegar.
+Os resultados já gravados em `saidas/` registram em `fonte_populacao` qual
+denominador foi usado; os que dizem "proxy 2010" são anteriores à troca e
+mudam quando o script for executado de novo.
 
-Quando a tabela oficial existir, troque **apenas** a implementação de
-`carregar_populacao()` (e, se quiser separar, o nome da coluna `populacao`) e a
-de `analise_bairro.carregar_populacao_proxy()`. Nenhuma fórmula dos notebooks
-muda. Reexecute os três notebooks, a US20, a US21 e a US24, e atualize os
-resumos.
+Os notebooks dos spikes SP-2 e SP-4 continuam com `_comum.carregar_populacao()`,
+o placeholder de **1 habitante por bairro**: são registro do spike e não devem
+ser usados como denominador em análises novas.
 
 ## Regras
 

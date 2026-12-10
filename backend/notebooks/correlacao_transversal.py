@@ -4,7 +4,7 @@ Spearman por bairro (n = 94) entre variáveis territoriais e a incidência médi
 com correção de Benjamini-Hochberg e VIF para sinalizar colinearidade.
 
 Escopo real: intermitência (US13) e LST (US11) **não existem** na base. A
-análise entrega o subconjunto disponível (IDH 2010, densidade proxy, ZEIS,
+análise entrega o subconjunto disponível (IDH 2010, densidade do Censo 2022, ZEIS,
 área e vulnerabilidade) e registra as duas variáveis como pendência — nunca
 cria colunas sintéticas de zero.
 
@@ -38,8 +38,8 @@ def montar_base_territorial(anos=range(2016, 2026)) -> pd.DataFrame:
     """Uma linha por bairro com atributos territoriais e desfecho.
 
     ``incidencia_media_100k`` é a média **semanal** por 100 mil em 2016–2025
-    (não é incidência anual). A densidade é ``populacao / area_km2`` com o
-    proxy 2010 (US08 pendente).
+    (não é incidência anual). A densidade é ``populacao / area_km2`` com a
+    população do Censo 2022 (US08).
     """
     base = perfis.montar_base_bairros(anos_validacao=list(anos))
     idh = analise_bairro.carregar_idh()[["key", "idh"]]
@@ -167,15 +167,10 @@ def montar_meta(*, base: pd.DataFrame, correlacoes: pd.DataFrame,
                 "descricao": "Intermitência de água por bairro",
                 "impacto": "não existe na base; fora da correlação",
             },
-            {
-                "id": "US08",
-                "descricao": "População oficial (Censo 2022)",
-                "impacto": "densidade usa o proxy 2010; muda com a US08",
-            },
         ],
         "limitacoes": [
             "Análise ecológica por bairro (n=94); não vale para indivíduos.",
-            "IDH é de 2010 (defasado) e densidade usa população proxy 2010.",
+            "IDH é de 2010 (defasado); a densidade usa a população do Censo 2022.",
             "casos_por_km2 e incidencia_media_100k são desfechos, não preditores.",
         ],
         "bibliotecas": {

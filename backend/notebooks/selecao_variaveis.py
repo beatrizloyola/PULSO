@@ -234,7 +234,7 @@ def montar_meta(*, decisao: pd.DataFrame, saidas: list[str]) -> dict:
         ],
         "limitacoes": [
             "Seleção baseada em associação (não causalidade).",
-            "IDH 2010 e densidade proxy 2010 (US08 pendente).",
+            "IDH de 2010 e densidade do Censo 2022.",
         ],
         "bibliotecas": {
             "pandas": pd.__version__,

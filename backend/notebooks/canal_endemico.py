@@ -9,7 +9,7 @@ Excluem 2016 (epidêmico, 13.375 casos), 2020 (subnotificação/COVID) e 2024–
 (período recente a ser lido). O método e os anos precisam de aprovação do
 orientador.
 
-População: proxy 2010 (``carregar_populacao_proxy``). Incidência por 100 mil.
+População: Censo 2022 (``analise_bairro.carregar_populacao``). Incidência por 100 mil.
 """
 from __future__ import annotations
 
@@ -170,13 +170,7 @@ def montar_meta(*, classificacao: pd.DataFrame, saidas: list[str]) -> dict:
         "fonte_populacao": analise_bairro.FONTE_POPULACAO,
         "n_bairros": int(classificacao.loc[classificacao["nivel"] == "bairro", "chave"].nunique()),
         "n_ds": int(classificacao.loc[classificacao["nivel"] == "ds", "chave"].nunique()),
-        "pendencias": [
-            {
-                "id": "US08",
-                "descricao": "População oficial (Censo 2022)",
-                "impacto": "incidência usa o proxy 2010",
-            },
-        ],
+        "pendencias": [],
         "limitacoes": [
             "Limiares por bairro são ruidosos (poucos casos por semana).",
             "Rótulo do DS vem da série agregada do DS, não da soma dos bairros.",

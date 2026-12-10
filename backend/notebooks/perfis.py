@@ -20,9 +20,8 @@ clusterização e ``geopandas`` só em :func:`carregar_areas_km2`, ambos com
 import local para o CI de ML (que instala apenas ``requirements.txt``) não
 pagar o stack de análise.
 
-População: ``analise_bairro.carregar_populacao_proxy()`` (proxy 2010 do Atlas,
-US08 pendente). A incidência é calculada com esse denominador; quando a US08
-chegar, o painel muda e esta base acompanha sem alteração de código.
+População: ``analise_bairro.carregar_populacao()`` (Censo 2022, US08). A
+incidência é calculada com esse denominador.
 """
 from __future__ import annotations
 
@@ -146,12 +145,12 @@ def montar_base_bairros(
     """Uma linha por bairro com atributos territoriais e desfechos observados.
 
     ``painel`` default é o painel semanal dos anos de validação (US04 + clima +
-    população proxy). ``areas`` default vem da geometria versionada. Em testes,
+    população do Censo 2022). ``areas`` default vem da geometria versionada. Em testes,
     ambos podem ser passados prontos, sem geopandas nem CSV.
     """
     anos = _validar_anos(anos_validacao)
     bairros = analise_bairro.carregar_bairros()
-    populacao = analise_bairro.carregar_populacao_proxy()[["key", "populacao"]]
+    populacao = analise_bairro.carregar_populacao()[["key", "populacao"]]
     areas = carregar_areas_km2() if areas is None else areas.copy()
 
     for nome, tabela, obrigatorias in [

@@ -32,7 +32,7 @@ def montar_serie_ds() -> pd.DataFrame:
     chuva = painel[["ds", "semana", "chuva_mm"]].drop_duplicates()
     temp = painel[["semana", "temp_media"]].drop_duplicates()
 
-    pop = analise_bairro.carregar_populacao_proxy()[["key", "populacao"]]
+    pop = analise_bairro.carregar_populacao()[["key", "populacao"]]
     bairros = analise_bairro.carregar_bairros()[["key", "ds"]]
     pop_ds = bairros.merge(pop, on="key", how="left").groupby("ds")["populacao"].sum()
 
@@ -163,13 +163,7 @@ def matriz_ccf(painel_ds: pd.DataFrame, ovitrampas: pd.DataFrame | None = None) 
 def montar_meta(*, correlacoes: pd.DataFrame, saidas: list[str],
                 ovitrampas_disponivel: bool) -> dict:
     """Metadados da US17 (seção 6.2 do plano)."""
-    pendencias = [
-        {
-            "id": "US08",
-            "descricao": "População oficial (Censo 2022)",
-            "impacto": "incidência usa o proxy 2010",
-        },
-    ]
+    pendencias = []
     if not ovitrampas_disponivel:
         pendencias.append({
             "id": "US12",

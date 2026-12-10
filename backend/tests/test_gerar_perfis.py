@@ -40,9 +40,8 @@ def test_gerar_perfis_artefatos(tmp_path):
     assert meta["criterios"]["menor_cluster_min"] == 10
     assert meta["criterios"]["ari_p05_min"] == 0.4
     assert k in meta["k_admissiveis"]
-    assert "US08" in [p["id"] for p in meta["pendencias"]]
     assert {"US18", "US19", "US22", "US23"} <= {p["id"] for p in meta["pendencias"]}
-    assert "proxy" in meta["fonte_populacao"]
+    assert meta["fonte_populacao"] == "Censo 2022 (IBGE, US08)"
     assert "us21_antigo.csv" not in meta["saidas"]
     assert "us21_meta.json" in meta["saidas"]
 

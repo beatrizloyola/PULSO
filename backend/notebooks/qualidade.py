@@ -3,9 +3,9 @@
 Mostra faltantes e outliers de cada fonte usada pelo Squad de Inteligência, para
 saber onde confiar nos dados antes de modelar. As fontes temporais (SINAN, chuva
 e temperatura) são quebradas por Distrito Sanitário e ano; as fontes
-transversais (IDH, população proxy e território) são quebradas por DS, com
-``ano = 2010`` como referência (IDH/população são do Atlas 2010; a área usa a
-geometria atual, rotulada com o mesmo ano de referência por uniformidade).
+transversais (IDH, população e território) são quebradas por DS, no ano de
+referência de cada fonte: 2010 para IDH (Atlas) e território (geometria atual,
+rotulada com 2010 por uniformidade) e 2022 para a população (Censo).
 
 Regras centrais:
 
@@ -14,7 +14,7 @@ Regras centrais:
 - **Casos ausentes na fonte é zero** (sem notificação), não faltante. Por isso o
   SINAN nunca conta "semana sem linha" como faltante; reporta
   ``semanas_sem_notificacao`` separadamente.
-- **População:** sempre ``analise_bairro.carregar_populacao_proxy()``, nunca o
+- **População:** sempre ``analise_bairro.carregar_populacao()``, nunca o
   placeholder de 1 habitante.
 """
 from __future__ import annotations
@@ -50,12 +50,12 @@ def _carregar_territorio() -> pd.DataFrame:
 
 
 def _carregar_populacao() -> pd.DataFrame:
-    """População proxy 2010 por bairro com DS (US08 pendente)."""
-    pop = analise_bairro.carregar_populacao_proxy()[["key", "populacao"]]
+    """População do Censo 2022 por bairro com DS."""
+    pop = analise_bairro.carregar_populacao()[["key", "populacao"]]
     bairros = analise_bairro.carregar_bairros()[["key", "ds"]]
     df = bairros.merge(pop, on="key", how="left", validate="one_to_one")
     if df["populacao"].isna().any():
-        raise ValueError("população proxy tem bairro sem valor")
+        raise ValueError("população tem bairro sem valor")
     return df[["ds", "populacao"]]
 
 
@@ -195,9 +195,10 @@ def _linhas_temperatura(temperatura: pd.DataFrame, semanas: list[int]) -> list[d
 
 
 def _linhas_transversal(
-    fonte: str, variavel: str, df: pd.DataFrame, bairros: pd.DataFrame
+    fonte: str, variavel: str, df: pd.DataFrame, bairros: pd.DataFrame,
+    ano: int = ANO_REFERENCIA,
 ) -> list[dict]:
-    """IDH, população e território: por DS, referência 2010, outlier por DS."""
+    """IDH, população e território: por DS, no ano de referência da fonte."""
     n_bairros_por_ds = bairros.groupby("ds")["key"].nunique().to_dict()
     linhas = []
     for ds, grupo in df.groupby("ds"):
@@ -205,7 +206,7 @@ def _linhas_transversal(
         faltante = valores.isna()
         n_esperado = int(n_bairros_por_ds[ds])
         linhas.append(_linha(
-            fonte, variavel, ds, ANO_REFERENCIA,
+            fonte, variavel, ds, ano,
             n=int((~faltante).sum()), n_esperado=n_esperado,
             faltantes=int(faltante.sum()),
             semanas_sem_notificacao=0,
@@ -235,7 +236,8 @@ def tabela_qualidade(fontes: dict[str, pd.DataFrame] | None = None) -> pd.DataFr
         + _linhas_chuva(chuva, semanas)
         + _linhas_temperatura(temperatura, semanas)
         + _linhas_transversal("idh", "idh", fontes["idh"], bairros)
-        + _linhas_transversal("populacao", "populacao", fontes["populacao"], bairros)
+        + _linhas_transversal("populacao", "populacao", fontes["populacao"], bairros,
+                              ano=analise_bairro.ANO_POPULACAO)
         + _linhas_transversal("territorio", "area_km2", fontes["territorio"], bairros)
     )
 
@@ -280,7 +282,7 @@ def montar_meta(*, tabela: pd.DataFrame, resumo: pd.DataFrame, saidas: list[str]
             "chuva": "chuva_ds_se_2016_2025.csv",
             "temperatura": "temperatura_se_2016_2025.csv",
             "idh": "idh_atlas_2010.json",
-            "populacao": "idh_atlas_2010.json (proxy UDH)",
+            "populacao": "censo_2022_bairro.json",
             "territorio": "bairros_esig.geojson",
         },
         "cobertura": {
@@ -292,11 +294,6 @@ def montar_meta(*, tabela: pd.DataFrame, resumo: pd.DataFrame, saidas: list[str]
             },
         },
         "pendencias": [
-            {
-                "id": "US08",
-                "descricao": "População oficial (Censo 2022)",
-                "impacto": "população é proxy 2010 do Atlas",
-            },
             {
                 "id": "US12",
                 "descricao": "Ovitrampas (IPO/IDO)",
@@ -316,7 +313,7 @@ def montar_meta(*, tabela: pd.DataFrame, resumo: pd.DataFrame, saidas: list[str]
         "limitacoes": [
             "Chuva ausente é falha de cobertura (1.111 de 4.176 registros), não zero.",
             "2020 tem 1.651 casos, compatível com subnotificação/COVID.",
-            "População é proxy 2010; incidência muda quando a US08 chegar.",
+            "População é do Censo 2022 (ano de referência 2022); IDH e território usam 2010.",
             "Outliers por IQR são sensíveis à distribuição assimétrica de casos e chuva.",
         ],
         "bibliotecas": {

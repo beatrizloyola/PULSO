@@ -28,7 +28,8 @@ def test_gerar_qualidade_artefatos(tmp_path):
     assert meta["issue"] == "US15"
     assert "us15_antigo.csv" not in meta["saidas"]
     assert "us15_meta.json" in meta["saidas"]
-    assert {"US08", "US11", "US12", "US13"} <= {p["id"] for p in meta["pendencias"]}
+    assert {"US11", "US12", "US13"} <= {p["id"] for p in meta["pendencias"]}
+    assert "US08" not in {p["id"] for p in meta["pendencias"]}
     assert meta["cobertura"]["chuva_faltantes"] == 1111
     assert meta["cobertura"]["chuva_total"] == 4176
     assert meta["cobertura"]["sinan_fora_lookup"]["grafias"] == 33
