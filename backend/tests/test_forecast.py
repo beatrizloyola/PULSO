@@ -86,6 +86,23 @@ def test_real_offline_api_selects_last_common_week_and_reports_sources(client):
             assert props['score'] == scores[props['bairro']]
 
 
+def test_explicacao_distrito_agrega_shap_dos_bairros_do_ds(client):
+    resposta = client.get(f"/risco/distritos/3/explicacao?semana_id={SEMANA}&horizonte=1")
+    assert resposta.status_code == 200, resposta.get_data(as_text=True)
+    dados = resposta.get_json()
+    assert dados["ds"] == "3"
+    assert dados["n_bairros"] > 0
+    assert len(dados["top_fatores"]) == 5
+    termos = {f["feature"]: f["termo"] for f in dados["top_fatores"]}
+    assert all(termo != "" for termo in termos.values())
+    importancias = [f["importancia_media"] for f in dados["top_fatores"]]
+    assert importancias == sorted(importancias, reverse=True)
+
+
+def test_explicacao_distrito_404_para_ds_inexistente(client):
+    assert client.get("/risco/distritos/99/explicacao").status_code == 404
+
+
 @pytest.mark.parametrize("horizonte", [1, 4])
 def test_explicacao_reconstroi_a_previsao_do_ranking(client, horizonte):
     ranking = client.post("/prioridade", json={"semana_id": SEMANA, "horizonte": horizonte}).json
