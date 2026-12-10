@@ -1,0 +1,95 @@
+key,bairro,ds,perfil_nome,idh,temporada_alvo,possivel_subnotificacao,hipoteses,leitura,temporadas_avaliadas,temporadas_abaixo,temporadas_lh,razao_eb_mediana,frac_rede_nao_publica
+CURADO,Curado,5,Perfil 1 — muito ZEIS / território extenso,0.6852,2026,True,H3,possível falha de acesso ou de vigilância,8,7,1,0.24578070198116914,0.2625
+MUSTARDINHA,Mustardinha,5,Perfil 1 — muito ZEIS / território extenso,0.726,2026,True,H3,possível falha de acesso ou de vigilância,8,6,1,0.3065423251630762,0.27331887201735355
+BARRO,Barro,5,Perfil 1 — muito ZEIS / território extenso,0.695,2026,True,H2;H3,possível falha de acesso ou de vigilância,8,5,7,0.3083861262859534,0.22865013774104684
+SANCHO,Sancho,5,Perfil 3 — sem ZEIS / território compacto,0.7051,2026,True,H3,possível falha de acesso ou de vigilância,8,6,0,0.313283652324279,0.21518987341772153
+ROSARINHO,Rosarinho,2,Perfil 3 — sem ZEIS / território compacto,0.9118,2026,True,H1;H3,possível notificação baixa da rede privada,8,5,0,0.32414954439937327,0.3939393939393939
+COQUEIRAL,Coqueiral,5,Perfil 3 — sem ZEIS / território compacto,0.674,2026,True,H3,possível falha de acesso ou de vigilância,8,7,0,0.3311246449293942,0.1761904761904762
+JIQUIA,Jiquia,5,Perfil 2 — ZEIS residual / intermediário,0.7187,2026,True,H2,possível falha de acesso ou de vigilância,8,4,5,0.43141102196026326,0.1813186813186813
+CACOTE,Cacote,5,Perfil 1 — muito ZEIS / território extenso,0.64,2026,True,H2,possível falha de acesso ou de vigilância,8,4,7,0.4430533007089263,0.06465517241379311
+MADALENA,Madalena,4,Perfil 1 — muito ZEIS / território extenso,0.8467,2026,False,,,8,4,0,0.37643431644187997,0.37350993377483444
+ENCRUZILHADA,Encruzilhada,2,Perfil 3 — sem ZEIS / território compacto,0.9039,2026,False,,,8,4,0,0.38593269554151566,0.4548736462093863
+AFLITOS,Aflitos,3,Perfil 3 — sem ZEIS / território compacto,0.952,2026,False,,,8,3,0,0.4514769270127248,0.6111111111111112
+ILHA DO RETIRO,Ilha Do Retiro,4,Perfil 3 — sem ZEIS / território compacto,0.8649,2026,False,,,8,3,0,0.4907722459042535,0.25170068027210885
+TORRE,Torre,4,Perfil 2 — ZEIS residual / intermediário,0.8351,2026,False,,,8,3,0,0.49422137936233973,0.38497652582159625
+GRACAS,Gracas,3,Perfil 3 — sem ZEIS / território compacto,0.952,2026,False,,,8,3,0,0.5145768806135482,0.7529761904761905
+HIPODROMO,Hipodromo,2,Perfil 3 — sem ZEIS / território compacto,0.893,2026,False,,,8,3,0,0.5254636594600623,0.21311475409836064
+CAMPO GRANDE,Campo Grande,2,Perfil 1 — muito ZEIS / território extenso,0.7391,2026,False,,,8,3,0,0.5308341493518001,0.10360075805432722
+MANGUEIRA,Mangueira,5,Perfil 1 — muito ZEIS / território extenso,0.674,2026,False,,,8,4,0,0.5434906693987906,0.17073170731707318
+VARZEA,Varzea,4,Perfil 1 — muito ZEIS / território extenso,0.7554,2026,False,,,8,3,0,0.5438278131154023,0.17690140845070423
+DOIS UNIDOS,Dois Unidos,2,Perfil 1 — muito ZEIS / território extenso,0.648,2026,False,,,8,2,0,0.5439005607214419,0.08567415730337079
+ZUMBI,Zumbi,4,Perfil 3 — sem ZEIS / território compacto,0.8038,2026,False,,,8,2,0,0.5460944156395844,0.13316582914572864
+TORROES,Torroes,4,Perfil 1 — muito ZEIS / território extenso,0.7058,2026,False,,,8,4,0,0.5547566712010004,0.13035714285714287
+SITIO DOS PINTOS,Sitio Dos Pintos,3,Perfil 3 — sem ZEIS / território compacto,0.7277,2026,False,,,8,3,0,0.5658589054423978,0.10136986301369863
+ENGENHO DO MEIO,Engenho Do Meio,4,Perfil 2 — ZEIS residual / intermediário,0.7902,2026,False,,,8,1,1,0.5799812919740288,0.2206405693950178
+BONGI,Bongi,5,Perfil 1 — muito ZEIS / território extenso,0.7299,2026,False,,,8,4,0,0.5829558666123349,0.22105263157894736
+PONTO DE PARADA,Ponto De Parada,2,Perfil 3 — sem ZEIS / território compacto,0.8643,2026,False,,,8,2,0,0.587857207054242,0.21428571428571427
+CORREGO DO JENIPAPO,Corrego Do Jenipapo,8,Perfil 3 — sem ZEIS / território compacto,0.654,2026,False,,,8,3,0,0.6185264202481607,0.0611439842209073
+BOA VIAGEM,Boa Viagem,6,Perfil 1 — muito ZEIS / território extenso,0.8982,2026,False,,,8,3,0,0.6284059281107057,0.4842183438544374
+ARRUDA,Arruda,2,Perfil 2 — ZEIS residual / intermediário,0.7328,2026,False,,,8,1,0,0.6424560063099427,0.10968660968660969
+PEIXINHOS,Peixinhos,2,Perfil 3 — sem ZEIS / território compacto,0.615,2026,False,,,8,2,2,0.6427979389136189,0.05785123966942149
+TEJIPIO,Tejipio,5,Perfil 1 — muito ZEIS / território extenso,0.7533,2026,False,,,8,3,0,0.6467466185714068,0.30734966592427615
+PRADO,Prado,4,Perfil 1 — muito ZEIS / território extenso,0.8269,2026,False,,,8,2,0,0.6565103038260933,0.2733990147783251
+TOTO,Toto,5,Perfil 3 — sem ZEIS / território compacto,0.674,2026,False,,,8,1,0,0.6607769112428965,0.20105820105820105
+CIDADE UNIVERSITARIA,Cidade Universitaria,4,Perfil 3 — sem ZEIS / território compacto,0.777,2026,False,,,8,0,2,0.6640805375515527,0.26506024096385544
+TORREAO,Torreao,2,Perfil 3 — sem ZEIS / território compacto,0.893,2026,False,,,8,1,1,0.693886860262722,0.375
+FUNDAO,Fundao,2,Perfil 3 — sem ZEIS / território compacto,0.7325,2026,False,,,8,2,0,0.7045680740063961,0.0625
+ILHA DO LEITE,Ilha Do Leite,1,Perfil 3 — sem ZEIS / território compacto,0.88,2026,False,,,8,2,0,0.7137421150204044,0.5121951219512195
+CABANGA,Cabanga,1,Perfil 3 — sem ZEIS / território compacto,0.6424,2026,False,,,8,1,1,0.7163448274829762,0.4019607843137255
+PORTO DA MADEIRA,Porto Da Madeira,2,Perfil 3 — sem ZEIS / território compacto,0.7625,2026,False,,,8,2,0,0.739438166732062,0.12318840579710146
+CAJUEIRO,Cajueiro,2,Perfil 3 — sem ZEIS / território compacto,0.8237,2026,False,,,8,2,0,0.7531126103858858,0.17888563049853373
+POCO,Poco,3,Perfil 3 — sem ZEIS / território compacto,0.941,2026,False,,,8,2,0,0.7579764578054181,0.3620689655172414
+JARDIM SAO PAULO,Jardim Sao Paulo,5,Perfil 2 — ZEIS residual / intermediário,0.7581,2026,False,,,8,2,0,0.7582096203391913,0.2152682255845942
+SAN MARTIN,San Martin,5,Perfil 3 — sem ZEIS / território compacto,0.7503,2026,False,,,8,3,0,0.7614953015659625,0.2593220338983051
+ESTANCIA,Estancia,5,Perfil 3 — sem ZEIS / território compacto,0.7162,2026,False,,,8,2,0,0.7675440696374544,0.14285714285714285
+IPUTINGA,Iputinga,4,Perfil 2 — ZEIS residual / intermediário,0.7497,2026,False,,,8,3,0,0.7752096791201336,0.19389901823281908
+BOMBA DO HEMETERIO,Bomba Do Hemeterio,2,Perfil 3 — sem ZEIS / território compacto,0.6524,2026,False,,,8,2,0,0.7893476011330274,0.08608058608058608
+GUABIRABA,Guabiraba,8,Perfil 1 — muito ZEIS / território extenso,0.6375,2026,False,,,8,2,0,0.8144021094637133,0.07610619469026549
+MANGABEIRA,Mangabeira,8,Perfil 3 — sem ZEIS / território compacto,0.6811,2026,False,,,8,0,0,0.8319573696036624,0.11693548387096774
+PARNAMIRIM,Parnamirim,3,Perfil 2 — ZEIS residual / intermediário,0.9157,2026,False,,,8,2,0,0.8358678373350727,0.5211267605633803
+SOLEDADE,Soledade,1,Perfil 3 — sem ZEIS / território compacto,0.893,2026,False,,,8,2,0,0.8440940413607712,0.6724137931034483
+SANTANA,Santana,3,Perfil 3 — sem ZEIS / território compacto,0.941,2026,False,,,8,1,0,0.8499412320754248,0.38961038961038963
+BREJO DE BEBERIBE,Brejo De Beberibe,7,Perfil 3 — sem ZEIS / território compacto,0.632,2026,False,,,8,2,2,0.8502870808179883,0.09740259740259741
+LINHA DO TIRO,Linha Do Tiro,2,Perfil 1 — muito ZEIS / território extenso,0.664,2026,False,,,8,0,0,0.8768311770301855,0.08247422680412371
+PASSARINHO,Passarinho,8,Perfil 2 — ZEIS residual / intermediário,0.632,2026,False,,,8,1,0,0.8869191921504128,0.08716136631330977
+ALTO SANTA TEREZINHA,Alto Santa Terezinha,2,Perfil 3 — sem ZEIS / território compacto,0.664,2026,False,,,8,1,0,0.8990536279361262,0.06428571428571428
+CORDEIRO,Cordeiro,4,Perfil 3 — sem ZEIS / território compacto,0.7554,2026,False,,,8,3,0,0.9037038649269891,0.2767857142857143
+MONTEIRO,Monteiro,3,Perfil 2 — ZEIS residual / intermediário,0.8533,2026,False,,,8,1,0,0.9151712097920139,0.18181818181818182
+ESPINHEIRO,Espinheiro,3,Perfil 2 — ZEIS residual / intermediário,0.9407,2026,False,,,8,1,0,0.9282253197425556,0.5720164609053497
+JAQUEIRA,Jaqueira,3,Perfil 3 — sem ZEIS / território compacto,0.9497,2026,False,,,8,0,0,0.932193663335246,0.7777777777777778
+PAU FERRO,Pau Ferro,8,Perfil 3 — sem ZEIS / território compacto,0.798,2026,False,,,8,0,0,0.9407819115056054,
+CAXANGA,Caxanga,4,Perfil 2 — ZEIS residual / intermediário,0.7069,2026,False,,,8,2,0,0.9616115826396182,0.16717325227963525
+AGUA FRIA,Agua Fria,2,Perfil 1 — muito ZEIS / território extenso,0.6899,2026,False,,,8,1,0,0.9670903285213814,0.07543424317617867
+BEBERIBE,Beberibe,2,Perfil 3 — sem ZEIS / território compacto,0.664,2026,False,,,8,1,0,0.9701046667070115,0.09898989898989899
+JORDAO,Jordao,7,Perfil 3 — sem ZEIS / território compacto,0.6578,2026,False,,,8,0,1,0.9725074360386243,0.1205607476635514
+COELHOS,Coelhos,1,Perfil 1 — muito ZEIS / território extenso,0.6558,2026,False,,,8,0,0,0.9789402214751834,0.43498817966903075
+BREJO DA GUABIRABA,Brejo Da Guabiraba,8,Perfil 3 — sem ZEIS / território compacto,0.632,2026,False,,,8,1,0,0.9941293784504153,0.10759493670886076
+PAISSANDU,Paissandu,1,Perfil 3 — sem ZEIS / território compacto,0.893,2026,False,,,8,0,0,0.9978265226954863,0.7380952380952381
+BOA VISTA,Boa Vista,1,Perfil 3 — sem ZEIS / território compacto,0.88,2026,False,,,8,1,0,1.005466367354879,0.4491392801251956
+DERBY,Derby,3,Perfil 3 — sem ZEIS / território compacto,0.919,2026,False,,,8,1,0,1.0079066470060436,0.6226415094339622
+COHAB,Cohab,7,Perfil 1 — muito ZEIS / território extenso,0.6794,2026,False,,,8,0,0,1.0113208690636766,0.13674637925227348
+AFOGADOS,Afogados,5,Perfil 1 — muito ZEIS / território extenso,0.7175,2026,False,,,8,1,0,1.020745102761714,0.19221556886227545
+AREIAS,Areias,5,Perfil 1 — muito ZEIS / território extenso,0.7517,2026,False,,,8,2,1,1.0686803977741257,0.17815021725636251
+MACAXEIRA,Macaxeira,8,Perfil 2 — ZEIS residual / intermediário,0.6822,2026,False,,,8,1,0,1.071609825135528,0.12130177514792899
+CASA FORTE,Casa Forte,3,Perfil 2 — ZEIS residual / intermediário,0.941,2026,False,,,8,1,0,1.1913127512893658,0.5230769230769231
+TAMARINEIRA,Tamarineira,3,Perfil 2 — ZEIS residual / intermediário,0.9222,2026,False,,,8,0,0,1.2389964141044212,0.3511111111111111
+CASA AMARELA,Casa Amarela,3,Perfil 3 — sem ZEIS / território compacto,0.8135,2026,False,,,8,0,0,1.2754707375664767,0.20899303356554783
+BRASILIA TEIMOSA,Brasilia Teimosa,6,Perfil 3 — sem ZEIS / território compacto,0.69,2026,False,,,8,1,0,1.3095196837542844,0.2714535901926445
+APIPUCOS,Apipucos,3,Perfil 2 — ZEIS residual / intermediário,0.7825,2026,False,,,8,0,0,1.3329744184114354,0.16993464052287582
+SAO JOSE,Sao Jose,1,Perfil 2 — ZEIS residual / intermediário,0.6541,2026,False,,,8,1,0,1.3334233597933598,0.3333333333333333
+VASCO DA GAMA,Vasco Da Gama,8,Perfil 3 — sem ZEIS / território compacto,0.6676,2026,False,,,8,2,0,1.3561346562876482,0.11035337879727217
+CAMPINA DO BARRETO,Campina Do Barreto,2,Perfil 3 — sem ZEIS / território compacto,0.6743,2026,False,,,8,1,0,1.38116969631113,0.04141414141414142
+SANTO AMARO,Santo Amaro,1,Perfil 1 — muito ZEIS / território extenso,0.6844,2026,False,,,8,0,0,1.4129081585454428,0.15658140985651903
+ALTO JOSE BONIFACIO,Alto Jose Bonifacio,8,Perfil 3 — sem ZEIS / território compacto,0.659,2026,False,,,8,0,0,1.4515446706813007,0.10146862483311081
+ALTO JOSE DO PINHO,Alto Jose Do Pinho,8,Perfil 2 — ZEIS residual / intermediário,0.6656,2026,False,,,8,1,0,1.474411576815783,0.1127946127946128
+NOVA DESCOBERTA,Nova Descoberta,8,Perfil 2 — ZEIS residual / intermediário,0.643,2026,False,,,8,0,0,1.5092664153712296,0.0838272650296359
+PINA,Pina,6,Perfil 2 — ZEIS residual / intermediário,0.8026,2026,False,,,8,1,0,1.5273167162854038,0.2649164677804296
+IBURA,Ibura,7,Perfil 1 — muito ZEIS / território extenso,0.6987,2026,False,,,8,0,0,1.5811436036238153,0.08204245553643144
+SANTO ANTONIO,Santo Antonio,1,Perfil 3 — sem ZEIS / território compacto,0.841,2026,False,,,8,0,0,1.621772904140083,0.5232558139534884
+ILHA JOANA BEZERRA,Ilha Joana Bezerra,1,Perfil 1 — muito ZEIS / território extenso,0.622,2026,False,,,8,0,0,1.6864068392987566,0.3328785811732606
+ALTO DO MANDU,Alto Do Mandu,3,Perfil 3 — sem ZEIS / território compacto,0.76,2026,False,,,8,0,0,1.7245952674133598,0.08557457212713937
+MORRO DA CONCEICAO,Morro Da Conceicao,8,Perfil 3 — sem ZEIS / território compacto,0.659,2026,False,,,8,0,0,1.7840106637523592,0.10172413793103448
+DOIS IRMAOS,Dois Irmaos,3,Perfil 3 — sem ZEIS / território compacto,0.6932,2026,False,,,8,0,0,1.8435738183438954,0.14150943396226415
+IMBIRIBEIRA,Imbiribeira,6,Perfil 1 — muito ZEIS / território extenso,0.7589,2026,False,,,8,0,0,1.863535676941181,0.2011400651465798
+IPSEP,Ipsep,6,Perfil 1 — muito ZEIS / território extenso,0.7524,2026,False,,,8,0,1,1.9725462846672959,0.22013170272812793
+RECIFE,Recife,1,Perfil 3 — sem ZEIS / território compacto,0.796,2026,False,,,8,0,0,2.758211135959992,0.18181818181818182

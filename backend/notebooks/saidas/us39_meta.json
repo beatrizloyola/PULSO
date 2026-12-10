@@ -1,0 +1,207 @@
+{
+  "us": "US39",
+  "gerado_em": "2026-12-10T02:53:52+00:00",
+  "git_sha": "fd94e1f",
+  "esperado": {
+    "modelo": "NB2 com offset log(população), features da US24 e efeitos fixos de DS e perfil (US21)",
+    "features": [
+      "chuva_lag2",
+      "chuva_roll4",
+      "temp_media",
+      "sin_woy",
+      "cos_woy"
+    ],
+    "validacao": "rolling-origin por temporada (treino só em temporadas anteriores)",
+    "temporadas_teste": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "recalibracao": "esperado × ΣO/ΣE da temporada (compara com os pares, não com o nível da cidade)",
+    "suavizacao": "Bayes empírico gama-Poisson por temporada (Marshall, 1991)",
+    "populacao": "Censo 2022 (IBGE, US08)"
+  },
+  "criterios": {
+    "abaixo_na_temporada": "P(θ<1) >= 0.95 e razão EB <= 0.5",
+    "H3": "abaixo em >= 3 temporadas anteriores à alvo e em >= 60% das temporadas avaliadas",
+    "H2": "LISA LH (US20, Queen, sem BH) em >= 3 temporadas e razão EB mediana < 1",
+    "H1": "H3 e (IDH > p75 ou fração não pública > p75)",
+    "sem_vazamento": "temporada-alvo T usa apenas evidência de temporadas < T"
+  },
+  "resultado": {
+    "temporada_alvo_vigente": 2026,
+    "bairros_sinalizados": 8,
+    "por_hipotese": {
+      "H1": 1,
+      "H2": 3,
+      "H3": 6
+    }
+  },
+  "cnes": {
+    "fonte": "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/CNES/cnes_estabelecimentos.zip",
+    "classificacao": "natureza jurídica: 1xxx/2011/2038 pública; 2xxx/4xxx privada; 3xxx sem fins lucrativos",
+    "cobertura_por_temporada": {
+      "2016": 0.9113,
+      "2017": 0.9867,
+      "2018": 0.9814,
+      "2019": 0.9625,
+      "2020": 0.9397,
+      "2021": 0.9976,
+      "2022": 0.9983,
+      "2023": 0.9986,
+      "2024": 0.9995,
+      "2025": 0.9991
+    }
+  },
+  "sinan": {
+    "2016": {
+      "notificacoes_residentes": 18612,
+      "notificacoes_com_bairro": 18266,
+      "colunas": {
+        "bairro": "no_bairro_residencia",
+        "semana": "ds_semana_notificacao",
+        "cnes": "co_unidade_notificacao",
+        "classi": "tp_classificacao_final",
+        "criterio": "tp_criterio_confirmacao",
+        "hosp": "st_ocorreu_hospitalizacao",
+        "dt_notific": "dt_notificacao",
+        "dt_sin": "dt_diagnostico_sintoma"
+      }
+    },
+    "2017": {
+      "notificacoes_residentes": 2454,
+      "notificacoes_com_bairro": 2453,
+      "colunas": {
+        "bairro": "no_bairro_residencia",
+        "semana": "ds_semana_notificacao",
+        "cnes": "co_unidade_notificacao",
+        "classi": "tp_classificacao_final",
+        "criterio": "tp_criterio_confirmacao",
+        "hosp": "st_ocorreu_hospitalizacao",
+        "dt_notific": "dt_notificacao",
+        "dt_sin": "dt_diagnostico_sintoma"
+      }
+    },
+    "2018": {
+      "notificacoes_residentes": 2687,
+      "notificacoes_com_bairro": 2676,
+      "colunas": {
+        "bairro": "no_bairro_residencia",
+        "semana": "ds_semana_notificacao",
+        "cnes": "co_unidade_notificacao",
+        "classi": "tp_classificacao_final",
+        "criterio": "tp_criterio_confirmacao",
+        "hosp": "st_ocorreu_hospitalizacao",
+        "dt_notific": "dt_notificacao",
+        "dt_sin": "dt_diagnostico_sintoma"
+      }
+    },
+    "2019": {
+      "notificacoes_residentes": 7302,
+      "notificacoes_com_bairro": 7209,
+      "colunas": {
+        "bairro": "no_bairro_residencia",
+        "semana": "ds_semana_notificacao",
+        "cnes": "co_unidade_notificacao",
+        "classi": "tp_classificacao_final",
+        "criterio": "tp_criterio_confirmacao",
+        "hosp": "st_ocorreu_hospitalizacao",
+        "dt_notific": "dt_notificacao",
+        "dt_sin": "dt_diagnostico_sintoma"
+      }
+    },
+    "2020": {
+      "notificacoes_residentes": 3540,
+      "notificacoes_com_bairro": 3529,
+      "colunas": {
+        "bairro": "no_bairro_residencia",
+        "semana": "ds_semana_notificacao",
+        "cnes": "co_unidade_notificacao",
+        "classi": "tp_classificacao_final",
+        "criterio": "tp_criterio_confirmacao",
+        "hosp": "st_ocorreu_hospitalizacao",
+        "dt_notific": "dt_notificacao",
+        "dt_sin": "dt_diagnostico_sintoma"
+      }
+    },
+    "2021": {
+      "notificacoes_residentes": 10898,
+      "notificacoes_com_bairro": 10898,
+      "colunas": {
+        "bairro": "NM_BAIRRO",
+        "semana": "SEM_NOT",
+        "cnes": "ID_UNIDADE",
+        "classi": "CLASSI_FIN",
+        "criterio": "CRITERIO",
+        "hosp": "HOSPITALIZ",
+        "dt_notific": "DT_NOTIFIC",
+        "dt_sin": "DT_SIN_PRI"
+      }
+    },
+    "2022": {
+      "notificacoes_residentes": 2876,
+      "notificacoes_com_bairro": 2876,
+      "colunas": {
+        "bairro": "NM_BAIRRO",
+        "semana": "SEM_NOT",
+        "cnes": "ID_UNIDADE",
+        "classi": "CLASSI_FIN",
+        "criterio": "CRITERIO",
+        "hosp": "HOSPITALIZ",
+        "dt_notific": "DT_NOTIFIC",
+        "dt_sin": "DT_SIN_PRI"
+      }
+    },
+    "2023": {
+      "notificacoes_residentes": 3523,
+      "notificacoes_com_bairro": 3522,
+      "colunas": {
+        "bairro": "nm_bairro",
+        "semana": "sem_not",
+        "cnes": "id_unidade",
+        "classi": "classi_fin",
+        "criterio": "criterio",
+        "hosp": "hospitaliz",
+        "dt_notific": "dt_notific",
+        "dt_sin": "dt_sin_pri"
+      }
+    },
+    "2024": {
+      "notificacoes_residentes": 10548,
+      "notificacoes_com_bairro": 10548,
+      "colunas": {
+        "bairro": "NM_BAIRRO",
+        "semana": "SEM_NOT",
+        "cnes": "ID_UNIDADE",
+        "classi": "CLASSI_FIN",
+        "criterio": "CRITERIO",
+        "hosp": "HOSPITALIZ",
+        "dt_notific": "DT_NOTIFIC",
+        "dt_sin": "DT_SIN_PRI"
+      }
+    },
+    "2025": {
+      "notificacoes_residentes": 9187,
+      "notificacoes_com_bairro": 9150,
+      "colunas": {
+        "bairro": "NM_BAIRRO",
+        "semana": "SEM_NOT",
+        "cnes": "ID_UNIDADE",
+        "classi": "CLASSI_FIN",
+        "criterio": "CRITERIO",
+        "hosp": "HOSPITALIZ",
+        "dt_notific": "DT_NOTIFIC",
+        "dt_sin": "DT_SIN_PRI"
+      }
+    }
+  },
+  "pendencias": [
+    "US12: confirmar com ovitrampas (vetor alto e poucos casos sustenta subnotificação)",
+    "Orientador: aprovar N de temporadas, limiares e a classificação do CNES"
+  ]
+}

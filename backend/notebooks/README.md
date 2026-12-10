@@ -1,4 +1,4 @@
-# Notebooks e scripts de análise — SP-2, SP-4, SP-5, US20, US21 e US24
+# Notebooks e scripts de análise — SP-2, SP-4, SP-5, US20, US21, US24 e US39
 
 Esta pasta guarda os notebooks dos spikes, o módulo `hotspots.py` da US20, a
 base compartilhada `analise_bairro.py` + `perfis.py` da US21 e o painel/harness
@@ -73,6 +73,7 @@ jupyter nbconvert --to notebook --execute --inplace \
 | `../scripts/gerar_hotspots.py` | US20: Moran + LISA por temporada | GeoJSONs `us20_lisa_<temporada>.geojson`, CSVs, mapas e `us20_meta.json` |
 | `../scripts/gerar_perfis.py` | US21: perfis territoriais (Ward + k por silhouette) | `us21_bairros.csv`, `us21_perfis.csv`, GeoJSON, figuras e `us21_meta.json` |
 | `../scripts/gerar_glm.py` | US24: NB2 com offset e rolling-origin | `us24_comparacao_modelos.csv`, `us24_coeficientes.csv`, `us24_validacao_temporal.csv`, `us24_previsoes.csv`, figuras e `us24_meta.json` |
+| `../scripts/gerar_subnotificacao.py` | US39: possível subnotificação por bairro | `us39_bairros.csv`, `us39_sinalizacao.csv`, `us39_razao_temporada.csv`, `us39_notificacao_temporada.csv`, figuras e `us39_meta.json` |
 
 > **Escopo por branch:** os notebooks são entregues em branches separadas
 > (`feature/sp2-glm-contagem`, `feature/sp4-moran-lisa` e `feature/sp5-clusters-k`).
@@ -236,6 +237,23 @@ modelo é **explicativo/nowcast** de uma semana: a NB2 bate o Poisson em AIC, ma
 perde da persistência em todos os folds, então **não** é promovido para serving
 (US26). Resumo e handoff em
 [`docs/spikes/US24-glm-binomial-negativa.md`](../../docs/spikes/US24-glm-binomial-negativa.md).
+
+## US39 — possível subnotificação
+
+O script `scripts/gerar_subnotificacao.py` estima o esperado de cada bairro pelos
+pares do mesmo DS e perfil (NB2 da US24 + efeitos fixos, fora da amostra),
+suaviza a razão observado/esperado por Bayes empírico e cruza com o LISA da
+US20, o IDH e a rede notificadora (SINAN bruto + CNES):
+
+```bash
+cd backend
+source .venv/bin/activate
+python scripts/gerar_subnotificacao.py
+```
+
+Na primeira execução baixa os CSVs anuais do SINAN e o CNES para
+`app/data/cache/`. Resumo, critérios e handoff em
+[`docs/spikes/US39-subnotificacao.md`](../../docs/spikes/US39-subnotificacao.md).
 
 ## População
 
