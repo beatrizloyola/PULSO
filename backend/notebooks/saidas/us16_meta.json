@@ -1,12 +1,12 @@
 {
-  "gerado_em": "2026-12-09T23:25:47.833070+00:00",
-  "git_sha": "2f96df1",
+  "gerado_em": "2026-12-10T03:15:02.441081+00:00",
+  "git_sha": "b747f50",
   "issue": "US16",
   "metodo": "séries semanais por DS, STL (período 52) e comparação entre anos",
   "fonte_casos": "US04 SINAN 2016-2025 (casos não descartados)",
-  "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
-  "regra_populacao": "população da UDH dividida igualmente entre seus bairros",
-  "ano_populacao": 2010,
+  "fonte_populacao": "Censo 2022 (IBGE, US08)",
+  "regra_populacao": "população residente (v0001) agregada por bairro pelo IBGE",
+  "ano_populacao": 2022,
   "n_ds": 8,
   "n_semanas": 522,
   "anos_epidemicos": [
@@ -29,16 +29,10 @@
       "2025": 5625
     }
   },
-  "pendencias": [
-    {
-      "id": "US08",
-      "descricao": "População oficial (Censo 2022)",
-      "impacto": "incidência usa o proxy 2010; os valores mudam com a US08"
-    }
-  ],
+  "pendencias": [],
   "limitacoes": [
     "2016 é epidêmico (13.375 casos) e 2020 tem subnotificação/COVID; não usar como anos 'normais'.",
-    "População proxy 2010; incidência é preliminar.",
+    "População fixa do Censo 2022: não acompanha a variação entre 2016 e 2025.",
     "STL assume sazonalidade de 52 semanas fixa."
   ],
   "bibliotecas": {
