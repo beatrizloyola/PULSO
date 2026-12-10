@@ -417,6 +417,8 @@ def parse_planilha_anual(
     """Converte uma aba larga XLS (um grupo DATA/OVOS/OBS por ciclo)."""
     qualidade = qualidade if qualidade is not None else Counter()
     cabecalho = _cabecalho_linha(df)
+    if cabecalho == 0:
+        raise ValueError("Ovitrampas: linha de ciclos não encontrada.")
     ciclos = _ciclos_na_linha(df.iloc[cabecalho - 1])
     if not ciclos:
         raise ValueError("Ovitrampas: linha de ciclos não encontrada.")

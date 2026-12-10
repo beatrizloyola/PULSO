@@ -45,6 +45,20 @@ def wide_source():
     ], dtype=object)
 
 
+def test_cabecalho_na_primeira_linha_falha_em_vez_de_ler_a_ultima_linha():
+    # Sem linha de ciclos acima do cabeçalho, df.iloc[cabecalho - 1] não deve
+    # dar wraparound para a última linha da planilha (índice -1 do pandas).
+    frame = wide_source().iloc[1:].reset_index(drop=True)
+    with pytest.raises(ValueError, match="linha de ciclos não encontrada"):
+        parse_planilha_anual(
+            frame,
+            ano=2024,
+            ds_origem="5",
+            aba="AFOGADOS I",
+            territorios=territory_map(),
+        )
+
+
 def test_xls_wide_adapter_normalizes_alias_and_cycle_groups():
     qualidade = Counter()
     events = parse_planilha_anual(
