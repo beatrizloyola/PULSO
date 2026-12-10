@@ -127,7 +127,7 @@ forma; vários bairros com esse campo > 0 vão exibir o mesmo IDH entre si
 
 ## Ovitrampas (SMS/GEVACZ)
 
-O adapter `app/ingestao/ovitrampas.py` normaliza as planilhas GEVACZ de 2024,
+O adaptador `app/ingestao/ovitrampas.py` normaliza as planilhas GEVACZ de 2024,
 2025 (XLS por DS) e 2026 (XLSX geral). Para regenerar os arquivos agregados,
 extraia somente as planilhas OVT para `app/data/cache/ovitrampas_sms/` e rode:
 
@@ -151,7 +151,7 @@ zero. `ano_fonte` é o rótulo anual dos XLS 2024/2025 ou a coluna `ANO` do XLSX
 2026, não o ano inferido das datas. Datas inválidas ou a mais de um ano desse
 rótulo ficam ausentes e são contabilizadas; as contagens de ovos são preservadas.
 Fórmulas, deduplicação, cobertura, ciclos vazios e divergências de DS estão
-documentados no [data card de ovitrampas](../docs/data-cards/ovitrampas.md).
+documentados no [cartão de dados de ovitrampas](../docs/data-cards/ovitrampas.md).
 
 ## Variáveis de ambiente
 
