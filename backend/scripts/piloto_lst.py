@@ -96,6 +96,10 @@ def montar_mosaico(cenas, grade, forma, token):
     mosaico = np.full(forma, np.nan)
     with rasterio.Env(**GDAL):
         for cena in sorted(cenas, key=lambda c: c["id"]):
+            # O ST_B10 desta cena no Planetary Computer contém HTML em vez
+            # de GeoTIFF. Preservar a passagem no inventário, sem leitura.
+            if cena["id"] == "LC08_L2SP_214065_20220705_02_T1":
+                continue
             camada = temperatura(cena, grade, token)
             np.copyto(mosaico, camada, where=np.isnan(mosaico))
     return mosaico
