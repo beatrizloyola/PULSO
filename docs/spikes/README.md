@@ -23,7 +23,7 @@ para as saídas em `backend/notebooks/saidas/`.
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
 > temporadas (2016–2025), GeoJSON por temporada e sensibilidades de fonte e pesos.
-> **US21** operacionaliza o SP-5 com a população proxy 2010, validação em
+> **US21** operacionaliza o SP-5 com a população do Censo 2022, validação em
 > incidência e handoff para a US30. **US24** operacionaliza o SP-2 e o SP-3 com a
 > US04 2016–2025, rolling-origin por temporada e run no MLflow.
 
@@ -69,21 +69,20 @@ essa tabela.
 ## Decisões que os spikes e as histórias destravam
 
 - **US24 (GLM binomial negativa):** NB2 com offset `log(população)` é a família
-  adequada (Poisson tem dispersão 5,83; a NB2 reduz o AIC em 40%). A NB2 bate o
-  Poisson em 8 de 9 folds, mas **perde da persistência em todos** — é modelo
-  explicativo/nowcast, e a persistência é o gate da US26.
+  adequada (Poisson tem dispersão 5,92; a NB2 reduz o AIC em ~40%). A NB2 bate o
+  Poisson em 4 de 9 folds (empata em 2019), mas **perde da persistência em
+  todos** — é modelo explicativo/nowcast, e a persistência é o gate da US26.
 - **US20 (hotspots LISA):** Moran global + LISA (Queen, 999 permutações) por
   temporada, 2016–2025, com a US04 (casos não descartados); núcleo persistente
   sob Queen em Ibura, Imbiribeira e Jordão; BH conservador e sensível à fonte/pesos.
 - **US21 (perfis territoriais):** Ward com k=3 é o único admissível com os
-  proxies atuais; os perfis diferem em incidência (p = 0,042), não em casos/km²
-  (p = 0,795); reexecutar com US08, US11, US13 e US19.
+  proxies atuais; com o Censo 2022 os perfis **não diferem** em incidência
+  (p = 0,979) nem em casos/km² (p = 0,795); reexecutar com US11, US13 e US19.
 
 ## Pendências que afetam as análises
 
 | Pendência | História | Efeito |
 |---|---|---|
-| Reexecutar com o Censo 2022 | US08 (entregue) | o código já usa o Censo; as saídas gravadas de US15 a US24 ainda registram o proxy 2010 em `fonte_populacao` até cada script rodar de novo |
 | IDH | US09 | variável do SP-5; sensibilidade da US21 |
 | Ovitrampas (IPO/IDO) | US12 | variável da US17; ausente, a CCF fica só com clima |
 | Intermitência de água | US13 | variável do SP-5 / US21 e da US18; ausente |
@@ -94,9 +93,9 @@ essa tabela.
 | Horizontes h > 0 e serving | US26 | a US24 é nowcast de uma semana e não é promovida |
 | DS divergente no GeoJSON ESIG (Ibura/Jordão) | issue de dados | tabela HH por DS; a US20 usa o lookup canônico |
 
-Os resultados das análises que usam população (US15 a US24) foram gerados com
-o proxy 2010 e mudam quando forem executados de novo com o Censo 2022 (ver
-[`backend/notebooks/README.md`](../../backend/notebooks/README.md#população)).
+Os resultados das análises que usam população (US15 a US24) foram regenerados
+com a população do **Censo 2022 (US08)** — o denominador oficial por bairro
+(ver [`backend/notebooks/README.md`](../../backend/notebooks/README.md#população)).
 
 > O plano canônico continua em [`docs/Plano de ação PULSO (Scrum + DDD).md`](<../Plano de ação PULSO (Scrum + DDD).md>).
 > O link `docs/PLANEJAMENTO.md` citado nos cartões do Linear ainda não existe no

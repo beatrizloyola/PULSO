@@ -10,7 +10,7 @@ A incidência de dengue nos bairros do Recife em 2024 está espacialmente agrupa
 
 - Casos de 2024 por bairro, agregados do painel bairro × SE (US14): **9.716 casos**, **94 bairros**.
 - Geometrias: `bairros_esig.geojson` (94 bairros, join 100% por nome normalizado).
-- Variável: **casos notificados** — proxy de incidência enquanto a população (US08) não chega.
+- Variável: **casos notificados** — proxy de incidência. *(Spike histórico: escrito antes da US08, que já entregou a população do Censo 2022.)*
 - Pesos espaciais: **Queen**, linha-padronizados; **sem ilhas**; média de 5,38 vizinhos por bairro.
 - **Moran global** e **LISA** com **999 permutações**; significância `p_sim < 0,05`.
 

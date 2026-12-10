@@ -12,7 +12,7 @@ para entender o comportamento antes de modelar?
 
 - **Séries:** casos semanais por DS (soma dos bairros), 8 DS × 522 semanas,
   2016–2025 (US04, notificados não descartados). Ausência de notificação é zero.
-- **Incidência:** casos / população proxy 2010 por 100 mil (US08 pendente).
+- **Incidência:** casos / população do Censo 2022 por 100 mil.
 - **Decomposição:** STL robusto, período 52 semanas.
 - **Ano epidêmico:** total anual do município ≥ p75 da série 2016–2025
   (critério do data card).
@@ -21,20 +21,23 @@ para entender o comportamento antes de modelar?
 
 ### Anos epidêmicos
 
-| Ano | Casos | Incidência média semanal (100k) | Epidêmico |
+| Ano | Casos | Incidência anual média por DS (100k) | Epidêmico |
 |---:|---:|---:|---|
-| 2016 | 13.368 | 792,2 | ✅ |
-| 2017 | 980 | 65,3 | |
-| 2018 | 1.197 | 81,6 | |
-| 2019 | 4.637 | 315,6 | |
-| 2020 | 1.650 | 119,9 | |
-| 2021 | 7.392 | 511,9 | ✅ |
-| 2022 | 1.354 | 93,5 | |
-| 2023 | 1.513 | 104,4 | |
-| 2024 | 2.604 | 172,8 | |
-| 2025 | 5.625 | 380,2 | ✅ |
+| 2016 | 13.368 | 828,5 | ✅ |
+| 2017 | 980 | 68,3 | |
+| 2018 | 1.197 | 85,0 | |
+| 2019 | 4.637 | 330,7 | |
+| 2020 | 1.650 | 126,5 | |
+| 2021 | 7.392 | 536,2 | ✅ |
+| 2022 | 1.354 | 97,0 | |
+| 2023 | 1.513 | 109,3 | |
+| 2024 | 2.604 | 178,4 | |
+| 2025 | 5.625 | 398,0 | ✅ |
 
-O p75 da série fica em ≈ 5.393 casos; **2016, 2021 e 2025** ficam acima. 2016 é
+A incidência é a média das incidências **anuais** dos 8 DS (não é a incidência
+municipal agregada nem uma taxa semanal).
+
+O p75 da série fica em ≈ 5.378 casos; **2016, 2021 e 2025** ficam acima. 2016 é
 o maior surto (pico na semana 09, 267 casos/semana no município) e 2025 é o
 segundo ano recente em alta.
 
@@ -54,7 +57,7 @@ municipal em todos os DS (2016, 2021 e 2025 sobem juntos).
 
 - **2016** é epidêmico (13.368) e **2020** tem subnotificação (1.650,
   COVID) — nenhum dos dois serve de ano "normal" de referência.
-- População é proxy 2010; a incidência é preliminar e muda com a US08.
+- População é do Censo 2022 (US08); a incidência usa o denominador oficial.
 - Totais são pós-lookup canônico (94 bairros): diferem do CSV bruto em 36 casos
   fora do lookup (0,09%).
 

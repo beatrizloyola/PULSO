@@ -16,8 +16,8 @@ O SP-2 provou a família NB2 com o painel 2024–2025 e população placeholder
 
 - **fonte e janela:** série **US04** (notificados não descartados),
   **2016–2025**, em vez do painel 2024–2025;
-- **offset real (proxy):** `log(população)` com a população **proxy 2010** do
-  Atlas, não o placeholder de 1 habitante;
+- **offset real:** `log(população)` com a população do **Censo 2022** (US08), por
+  bairro, não o placeholder de 1 habitante;
 - **validação:** rolling-origin **por temporada** em 9 folds (2017–2025), com
   purga e baselines de persistência e sazonal-ingênuo;
 - **registro:** run no MLflow (`pulso-glm-contagem`), com coeficientes, IRR,
@@ -41,8 +41,8 @@ variáveis nem adiciona lags de casos.
   - `chuva_roll4` = soma da chuva em t−4..t−1 (não inclui a semana do alvo);
   - `temp_media` = temperatura média da semana do alvo;
   - `sin_woy` e `cos_woy` = harmônicos da SE com período 52.
-- **Offset:** `log(populacao)`; a população é o proxy 2010 do Atlas/UDH
-  (US08 pendente), dividida entre os bairros de cada UDH.
+- **Offset:** `log(populacao)`; a população é a residente do Censo 2022 (US08),
+  por bairro.
 - **Famílias:**
   - Poisson via GLM, como referência de equidispersão;
   - **NB2** com `alpha` estimado por máxima verossimilhança, em que
@@ -64,33 +64,33 @@ variáveis nem adiciona lags de casos.
 
 | Modelo | log-veross. | AIC | BIC | alpha | Dispersão de Pearson |
 |---|---:|---:|---:|---:|---:|
-| Poisson | −50.263,3 | 100.538,5 | 100.588,4 | — | **5,83** |
-| **NB2 + offset** | **−30.176,4** | **60.366,7** | **60.424,9** | **3,687** | — |
+| Poisson | −49.420,7 | 98.853,4 | 98.903,3 | — | **5,92** |
+| **NB2 + offset** | **−29.864,6** | **59.743,2** | **59.801,4** | **3,492** | — |
 
-A dispersão de Pearson do Poisson (5,83) confirma a sobredispersão já vista no
-SP-2. A NB2 reduz o AIC em **40%** (100.538 → 60.367) e estima `alpha = 3,69`:
-com `μ = 1`, a variância implícita é 4,69; com `μ = 5`, é 97,2. O Poisson
+A dispersão de Pearson do Poisson (5,92) confirma a sobredispersão já vista no
+SP-2. A NB2 reduz o AIC em **~40%** (98.853 → 59.743) e estima `alpha = 3,49`:
+com `μ = 1`, a variância implícita é 4,49; com `μ = 5`, é ~92,3. O Poisson
 subestima a incerteza e não é adequado para este alvo.
 
 ### Coeficientes da NB2 (IRR com IC 95%)
 
 | Covariável | coef | IRR | IC 95% do IRR | p |
 |---|---:|---:|---|---:|
-| `const` | −4,6158 | 0,0099 | 0,0022 – 0,0446 | <0,001 |
-| `chuva_lag2` | 0,0006 | 1,0006 | 0,9998 – 1,0013 | 0,124 |
-| `chuva_roll4` | −0,0004 | 0,9996 | 0,9992 – 0,9999 | 0,016 |
-| `temp_media` | −0,2040 | 0,8154 | 0,7697 – 0,8639 | <0,001 |
-| `sin_woy` | 0,6081 | 1,8370 | 1,7280 – 1,9528 | <0,001 |
-| `cos_woy` | −0,3572 | 0,6996 | 0,6446 – 0,7593 | <0,001 |
+| `const` | −4,2709 | 0,0140 | 0,0031 – 0,0636 | <0,001 |
+| `chuva_lag2` | 0,0004 | 1,0004 | 0,9996 – 1,0011 | 0,330 |
+| `chuva_roll4` | −0,0005 | 0,9995 | 0,9991 – 0,9999 | 0,006 |
+| `temp_media` | −0,2139 | 0,8074 | 0,7619 – 0,8557 | <0,001 |
+| `sin_woy` | 0,6311 | 1,8796 | 1,7675 – 1,9989 | <0,001 |
+| `cos_woy` | −0,3557 | 0,7007 | 0,6453 – 0,7608 | <0,001 |
 
 **Como ler o offset:** o intercepto é uma taxa basal **por habitante** (com o
-proxy), não um número de casos. Um IRR de 1,0006 em `chuva_lag2` significa
-+0,06% na taxa por +1 mm; em `chuva_roll4`, +100 mm acumulados em 4 semanas
-reduzem a taxa em ~4,4% (IRR 0,9996¹⁰⁰). A sazonalidade domina o ajuste: os
-dois harmônicos têm IRR 1,84 (`sin_woy`) e 0,70 (`cos_woy`), como esperado para
+Censo 2022), não um número de casos. Um IRR de 1,0004 em `chuva_lag2` significa
++0,04% na taxa por +1 mm; em `chuva_roll4`, +100 mm acumulados em 4 semanas
+reduzem a taxa em ~5,0% (IRR 0,9995¹⁰⁰). A sazonalidade domina o ajuste: os
+dois harmônicos têm IRR 1,88 (`sin_woy`) e 0,70 (`cos_woy`), como esperado para
 dengue.
 
-> **Cautela com `temp_media`:** o sinal negativo (−18,5% por °C) é
+> **Cautela com `temp_media`:** o sinal negativo (−19,3% por °C) é
 > contra-intuitivo e não deve ser lido como efeito protetor. É um modelo
 > *pooled*, sem efeito de bairro, com temperatura contemporânea e colinearidade
 > com a sazonalidade; o SP-2, em 2024, encontrava sinal positivo e IC cruzando
@@ -100,36 +100,39 @@ dengue.
 
 | Temporada | Semanas treino | MAE NB2 | MAE Poisson | MAE persistência | MAE sazonal | Skill NB2 |
 |---:|---:|---:|---:|---:|---:|---:|
-| 2017 | 48 | 2,717 | 2,956 | **0,293** | 3,226 | 9,28 |
-| 2018 | 100 | 0,918 | 1,341 | **0,321** | 0,337 | 2,86 |
-| 2019 | 152 | 1,573 | 1,645 | **0,911** | 1,055 | 1,73 |
-| 2020 | 190 | 1,157 | 1,202 | **0,491** | 1,057 | 2,36 |
-| 2021 | 243 | 1,758 | 1,898 | **1,236** | 1,547 | 1,42 |
-| 2022 | 295 | 1,108 | 1,167 | **0,309** | 1,142 | 3,59 |
-| 2023 | 347 | 0,836 | 0,842 | **0,351** | 0,377 | 2,38 |
-| 2024 | 399 | 0,636 | 0,650 | **0,321** | 0,415 | 1,98 |
-| 2025 | 451 | 1,362 | 1,350 | **0,964** | 1,412 | 1,41 |
-| **Média** | — | **1,341** | **1,450** | **0,577** | **1,174** | **3,00** |
+| 2017 | 48 | 2,926 | 2,956 | **0,293** | 3,226 | 9,99 |
+| 2018 | 100 | 0,954 | 1,295 | **0,321** | 0,337 | 2,97 |
+| 2019 | 152 | 1,619 | 1,619 | **0,911** | 1,055 | 1,78 |
+| 2020 | 190 | 1,202 | 1,200 | **0,490** | 1,057 | 2,45 |
+| 2021 | 243 | 1,767 | 1,884 | **1,236** | 1,547 | 1,43 |
+| 2022 | 295 | 1,140 | 1,171 | **0,309** | 1,142 | 3,69 |
+| 2023 | 347 | 0,868 | 0,839 | **0,351** | 0,377 | 2,47 |
+| 2024 | 399 | 0,639 | 0,634 | **0,321** | 0,415 | 1,99 |
+| 2025 | 451 | 1,376 | 1,343 | **0,964** | 1,412 | 1,43 |
+| **Média** | — | **1,388** | **1,438** | **0,577** | **1,174** | **3,13** |
 
-- **A NB2 bate o Poisson em 8 dos 9 folds** (perde por 0,9% em 2025) e reduz o
-  MAE médio em ~7,5%. A vantagem é consistente, mas modesta em contagem bruta.
-- **A NB2 nunca bate a persistência:** o skill fica entre 1,41 (2025) e 9,28
-  (2017). Em 2025 o sazonal-ingênuo também tem MAE menor (1,412 vs 1,362).
+- **A NB2 bate o Poisson em 4 dos 9 folds** (2017, 2018, 2021 e 2022), empata em
+  2019 e perde nos folds recentes (2020, 2023, 2024 e 2025). O MAE médio cai
+  **~3,5%** (1,438 → 1,388): a vantagem existe, mas é menor e menos consistente
+  que no proxy 2010.
+- **A NB2 nunca bate a persistência:** o skill fica entre 1,43 (2021 e 2025) e
+  9,99 (2017). Em 2025 o sazonal-ingênuo fica atrás da NB2 (1,412 vs 1,376), mas
+  a persistência ainda vence.
 - **2017 é um fold de partida fria:** só uma temporada de treino (48 semanas) e
   a NB2 extrapola o nível de 2016; chega a prever ~53 casos para Boa Viagem em
-  semanas com 0 observado. Isso explica o MAE de 2,72 e o skill de 9,28.
+  semanas com 0 observado. Isso explica o MAE de 2,93 e o skill de 9,99.
 - **2025 mostra o limite da especificação:** sem lags de casos, o modelo desenha
   um pico sazonal suave e adiantado, enquanto a persistência acompanha o pico
   epidêmico. A figura `us24_ajuste.png` deixa isso visível.
 
 ### Comparação com o SP-2
 
-| Métrica | SP-2 (2024→2025, offset 0) | US24 (9 folds, offset proxy) |
+| Métrica | SP-2 (2024→2025, offset 0) | US24 (9 folds, offset Censo 2022) |
 |---|---:|---:|
-| alpha NB2 | 1,88 | 3,69 |
-| AIC NB2 | ~34,0 mil | 60,4 mil |
-| MAE NB2 no holdout de 2025 | 2,279 | 1,362 |
-| Ganho de MAE da NB2 sobre o Poisson | 4,4% | 7,5% (média) |
+| alpha NB2 | 1,88 | 3,49 |
+| AIC NB2 | ~34,0 mil | 59,7 mil |
+| MAE NB2 no holdout de 2025 | 2,279 | 1,376 |
+| Ganho de MAE da NB2 sobre o Poisson | 4,4% | 3,5% (média) |
 
 Os números não são diretamente comparáveis: o SP-2 usou o painel de
 notificações (US14) e um único holdout; a US24 usa a US04, 10 temporadas e
@@ -147,8 +150,8 @@ adequada; a especificação simples não é um bom preditor**.
    vencê-la com o mesmo rolling-origin.
 4. **Manter a especificação do SP-2 nesta entrega.** Lags de casos, efeitos de
    bairro/DS e seleção de variáveis entram na US26/US19, não aqui.
-5. **Reexecutar quando a US08 chegar.** Só o offset muda; coeficientes, IC e
-   escala da taxa serão recalculados automaticamente.
+5. **Reexecutado com a US08 (Censo 2022).** O offset usa o denominador
+   oficial; coeficientes, IC e escala da taxa refletem essa base.
 6. **Testar hurdle/zero-inflado depois.** Com 73,6% de zeros na base modelável,
    a NB2 ainda concentra o excesso em `alpha`; é uma extensão, não um bloqueio
    da v1.
@@ -181,8 +184,8 @@ artefatos:
 - **Contemporaneidade:** chuva e temperatura descrevem a semana do alvo. É
   nowcast explicativo; não serve para prever h > 0 sem defasagem ou previsão
   meteorológica.
-- **População proxy:** o offset usa o proxy 2010 (US08 pendente); a escala dos
-  coeficientes e o intercepto mudam quando o denominador oficial chegar.
+- **População:** o offset usa a população residente do Censo 2022 (US08); a
+  escala dos coeficientes e o intercepto dependem desse denominador fixo.
 - **Modelo pooled:** sem efeito fixo/aleatório de bairro ou DS; heterogeneidade
   não observada fica nos resíduos.
 - **Sem lags de casos:** por desenho (SP-2), o modelo não usa a autocorrelação
@@ -222,7 +225,7 @@ Run registrado:
 
 ```text
 experimento: pulso-glm-contagem
-run:         9e21117ed84e41c198f17a95662fa029
+run:         f2ff869587804fb783be1aed9a784e29
 ```
 
 Para inspecionar: `mlflow ui --backend-store-uri sqlite:///backend/mlflow.db`.
@@ -247,16 +250,16 @@ Código:
 ## Fala de 15 min (roteiro)
 
 1. O alvo é contagem por bairro × semana; o Poisson tem dispersão de Pearson
-   5,83 e subestima a incerteza.
-2. A NB2 com `log(população)` reduz o AIC em 40% e estima `alpha = 3,69`;
+   5,92 e subestima a incerteza.
+2. A NB2 com `log(população)` reduz o AIC em ~40% e estima `alpha = 3,49`;
    os coeficientes saem com IC e IRR.
 3. A validação é rolling-origin por temporada, com purga e 9 folds; não é um
    único holdout.
-4. A NB2 bate o Poisson em 8 de 9 folds, mas **perde da persistência em todos**;
-   em 2025 o MAE é 1,36 vs 0,96 da persistência.
+4. A NB2 bate o Poisson em 4 de 9 folds (empata em 2019), mas **perde da
+   persistência em todos**; em 2025 o MAE é 1,38 vs 0,96 da persistência.
 5. Isso não invalida a US24: o modelo é **explicativo/nowcast**. A persistência
    é o gate que a US26 precisa vencer.
 6. O fold de 2017 é partida fria (48 semanas de treino) e mostra a instabilidade
    de um modelo sem lags de casos.
-7. Próximos passos: US08 (offset), US26 (lags/efeitos de bairro/horizontes) e
-   US22/US23 (canal endêmico) — com o mesmo esquema de validação.
+7. Próximos passos: US26 (lags/efeitos de bairro/horizontes) e US22/US23
+   (canal endêmico) — com o mesmo esquema de validação.
