@@ -3,11 +3,12 @@
 Os notebooks leem o painel versionado (US14) em backend/app/data/painel/.
 Nada aqui altera o pipeline de produção nem o modelo servido pela API.
 
-Sobre população (opção A do time):
-    carregar_populacao() devolve 1 habitante por bairro enquanto a US08
-    (Censo 2022) não chega. O offset do GLM vira 0 e a "incidência" do LISA
-    fica na escala de casos. Quando a tabela oficial existir, troque APENAS
-    esta função: as fórmulas e os notebooks continuam iguais.
+Sobre população:
+    carregar_populacao() lê a população residente do Censo 2022 (US08,
+    censo_2022_bairro.json). O offset do GLM e a incidência do LISA usam o
+    denominador oficial. As análises da US15 em diante preferem
+    analise_bairro.carregar_populacao(); esta função existe para os notebooks
+    antigos (SP-2/SP-4) e lê a mesma fonte.
 """
 from __future__ import annotations
 
@@ -90,17 +91,36 @@ def carregar_distritos() -> "gpd.GeoDataFrame":  # noqa: F821
 
 
 def carregar_populacao() -> pd.DataFrame:
-    """População por bairro — placeholder opção A (US08 pendente).
+    """População residente por bairro do Censo 2022 (US08).
 
-    Retorna uma linha por bairro com `populacao = 1.0` e `fonte` explícita.
-    Substituir por:
-        pop = pd.read_csv(CAMINHO_US08)  # bairro/populacao
-        ...
+    Lê ``censo_2022_bairro.json`` (gerado por ``scripts/build_censo_2022.py``)
+    e devolve uma linha por bairro com ``populacao`` e ``fonte``.
     """
+    caminho = DATA_DIR / "censo_2022_bairro.json"
+    if not caminho.exists():
+        raise FileNotFoundError(
+            f"{caminho} não existe. Rode antes:\n"
+            "    cd backend && python -m scripts.build_censo_2022"
+        )
+    censo = json.loads(caminho.read_text(encoding="utf-8"))
+    bairros = censo.get("bairros")
+    if not isinstance(bairros, dict) or not bairros:
+        raise ValueError("censo_2022_bairro.json sem o mapa 'bairros'")
+
     lookup = carregar_lookup()[["key", "bairro"]].copy()
-    lookup["populacao"] = 1.0
-    lookup["fonte"] = "placeholder_opcao_A (US08 pendente)"
-    return lookup
+    pop = pd.DataFrame([
+        {"key": normalizar(nome), "populacao": float(valores.get("populacao") or 0)}
+        for nome, valores in bairros.items()
+    ])
+    if pop["key"].duplicated().any():
+        raise ValueError("Censo 2022 tem chave de bairro duplicada")
+
+    resultado = lookup.merge(pop, on="key", how="left", validate="one_to_one")
+    if resultado["populacao"].isna().any():
+        raise ValueError("Censo 2022 não cobre todos os bairros do lookup")
+
+    resultado["fonte"] = "Censo 2022 (IBGE, US08)"
+    return resultado[["key", "bairro", "populacao", "fonte"]]
 
 
 def salvar_figura(fig, nome: str, dpi: int = 150) -> Path:

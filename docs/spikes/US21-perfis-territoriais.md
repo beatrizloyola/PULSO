@@ -15,10 +15,9 @@ O SP-5 provou o método com o painel de notificações (US14) e sem população,
 usando casos apenas como desfecho. A US21 operacionaliza o resultado:
 
 - **fontes:** casos da série **US04** (notificados **não descartados**,
-  2016–2025) e população proxy 2010 do Atlas; o painel US14 não é usado;
-- **população:** proxy 2010 das UDHs (US08 pendente), então a validação externa
-  passa a ser em **incidência por 100 mil** e em **casos/km²**, não em casos
-  brutos;
+  2016–2025) e população do **Censo 2022**; o painel US14 não é usado;
+- **população:** Censo 2022 (US08), então a validação externa passa a ser em
+  **incidência por 100 mil** e em **casos/km²**, não em casos brutos;
 - **nomes gerados por regra**, não por dicionário fixo: faixa de vulnerabilidade
   + área acima/abaixo da mediana dos perfis. Os rótulos por cluster coincidem
   com os do SP-5; muda só a numeração (ver handoff);
@@ -48,9 +47,8 @@ clusters é idêntica; o que muda é a leitura do desfecho e a numeração.
   - `incidencia_media_100k`: média semanal de `casos / população × 100.000` em
     2024–2025;
   - `casos_por_km2`: média anual de casos em 2024–2025 dividida pela área.
-- **População:** proxy 2010 do Atlas, com a população de cada UDH dividida
-  igualmente entre seus bairros. Cobre os 94 bairros e soma **1.537.704**. Não é
-  a US08; quando ela chegar, só o denominador muda.
+- **População:** Censo 2022 (US08), com a população residente por bairro. Cobre
+  os 94 bairros e soma **1.488.920** (total municipal oficial).
 - **Cobertura:** 94 bairros, **2.604 casos em 2024** e **5.625 em 2025**. Pau
   Ferro não tem caso no período e entra como zero (93 bairros com casos).
 
@@ -77,9 +75,9 @@ clusters já têm um bairro e o bootstrap deixa de informar.
 
 | Perfil | Cluster | n | Casos médios | Casos/km² | Incidência média | Vulnerabilidade | ZEIS (ha) | Área (km²) | % com ZEIS |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Perfil 1 — muito ZEIS / território extenso** | 0 | 26 | 86,98 | 26,85 | 5,35 | 90,03 | 54,66 | 5,36 | 96% |
-| **Perfil 2 — ZEIS residual / intermediário** | 2 | 19 | 42,00 | 25,83 | 4,47 | 63,42 | 2,96 | 1,87 | 89% |
-| **Perfil 3 — sem ZEIS / território compacto** | 1 | 49 | 21,53 | 28,19 | 4,03 | 25,00 | 0,00 | 0,92 | 0% |
+| **Perfil 1 — muito ZEIS / território extenso** | 0 | 26 | 86,98 | 26,85 | 4,68 | 90,03 | 54,66 | 5,36 | 96% |
+| **Perfil 2 — ZEIS residual / intermediário** | 2 | 19 | 42,00 | 25,83 | 4,54 | 63,42 | 2,96 | 1,87 | 89% |
+| **Perfil 3 — sem ZEIS / território compacto** | 1 | 49 | 21,53 | 28,19 | 5,63 | 25,00 | 0,00 | 0,92 | 0% |
 
 **Como ler "casos/km²":** é a média das densidades por bairro do cluster
 (`mean(casos_medios_i / area_km2_i)`), não a razão entre as colunas "Casos
@@ -110,18 +108,21 @@ extensos do DS 4/6/7.
 
 | Métrica | H | p |
 |---|---:|---:|
-| Incidência média (2024–2025) | 6,342 | **0,0420** |
+| Incidência média (2024–2025) | 0,042 | 0,9793 |
 | Casos por km² | 0,458 | 0,7955 |
 
-**Leitura:** há diferença de **incidência** entre os perfis (p = 0,042),
-puxada pelo perfil 3, que tem a menor mediana (3,00 vs 5,35 e 5,01). Não há
-diferença em **casos/km²** (p = 0,795) — na verdade o perfil 3 tem a maior média
-(28,19). Ou seja, o sinal é de **incidência/volume por habitante**, não de
-intensidade territorial; o perfil "compacto" tem menos casos por pessoa, mas
-mais casos por área, porque é mais denso.
+**Leitura:** com o Censo 2022, **não há mais diferença de incidência entre os
+perfis** (p = 0,979) e tampouco em **casos/km²** (p = 0,795). A diferença de
+incidência que aparecia com o proxy 2010 (p = 0,042) era **artefato do
+denominador errado** nos bairros pequenos. Com o denominador oficial, os três
+perfis deixam de se distinguir no desfecho — o que enfraquece o uso dos perfis
+como sinal de risco, e é exatamente o que a US18/US19 corroboram (só IDH segue
+associado à incidência).
 
-> **Cautela:** o p = 0,042 é limítrofe e será reavaliado quando a US08 trocar o
-> denominador. Não usar "perfil 3 é o de menor risco" como conclusão operacional.
+> **Cautela:** a ausência de diferença (p = 0,979) é um resultado válido e deve
+> ser reportada como tal — não significa "perfis iguais em tudo", apenas que
+> esses três proxies territoriais não separam incidência com o denominador
+> oficial.
 
 ### Sensibilidade
 
@@ -149,11 +150,12 @@ Mesmo k=3, especificações alternativas:
 3. **Levar `key`, `cluster`, `perfil` e `perfil_nome` para a US30** e usar
    `key` como chave e `cluster` como id estável, nunca o código `perfil` antigo
    do SP-5.
-4. **Reexecutar na S2 quando chegarem** US08 (população/densidade), US11 (LST),
-   US13 (intermitência) e US18/US19 (correlação e seleção de variáveis). Espera-se
-   que o k e os nomes mudem.
-5. **Tratar o p = 0,042 como preliminar.** A validação em incidência depende do
-   denominador proxy; em casos/km² não há diferença.
+4. **US08 (Censo 2022) já aplicada.** A composição dos clusters e o k não
+   mudaram; o denominador oficial alterou só a leitura de incidência. Reexecutar
+   na S2 quando chegarem US11 (LST), US13 (intermitência) e US18/US19.
+5. **Ler o p = 0,979 como resultado, não como pendência.** Com o Censo 2022 não
+   há diferença de incidência entre os perfis; em casos/km² também não
+   (p = 0,795).
 6. **Não promover os perfis para serving.** Eles alimentam dashboard e
    planejamento; o modelo servido continua sendo o forecast (US26).
 
@@ -187,7 +189,7 @@ por `key` e `cluster`; `perfil`/`perfil_nome` são rótulos de exibição.
 | `vulnerabilidade_score` | float | proxy do lookup |
 | `zeis_ha` | float | ZEIS do lookup |
 | `area_km2` | float | área do polígono |
-| `populacao` | float | proxy 2010 (US08 pendente) |
+| `populacao` | float | Censo 2022 (US08) |
 
 `us21_perfis_bairros.geojson` tem 94 features, CRS84/EPSG:4326 e as propriedades
 `key`, `bairro`, `ds`, `cluster`, `perfil`, `perfil_nome`, `casos_medios`,
@@ -199,8 +201,8 @@ direto, e as demais colunas (casos por ano, população) ficam no CSV.
 
 ## Limitações
 
-- **População proxy:** a incidência usa o proxy 2010 do Atlas (US08 pendente);
-  o valor absoluto e o p da validação mudam quando a população oficial chegar.
+- **População:** a incidência usa a população residente do Censo 2022 (US08);
+  os perfis não mudam, mas a leitura de incidência depende desse denominador.
 - **Fonte de casos:** a US04 exclui notificações descartadas; o painel US14
   (todas as notificações) não é usado aqui. Não misturar com números do SP-5.
 - **Três proxies, dois quase discretos:** `vulnerabilidade_score` e `log_zeis`
@@ -212,8 +214,8 @@ direto, e as demais colunas (casos por ano, população) ficam no CSV.
 - **Casos/km² não é densidade populacional:** é casos por área, não por pessoa;
   ele não mede risco individual nem densidade de habitantes.
 - **k = 3 é condicionado aos dados atuais**, não uma verdade do território.
-- **Validação limítrofe:** p = 0,042 em incidência e p = 0,795 em casos/km²;
-  o resultado é de volume/incidência, não de intensidade territorial.
+- **Sem diferença externa:** p = 0,979 em incidência e p = 0,795 em casos/km²;
+  os perfis não separam o desfecho com o denominador oficial.
 - **Ecológico/MAUP:** vale para bairros, não para indivíduos, e depende da malha.
 - **Associação não é causalidade.**
 

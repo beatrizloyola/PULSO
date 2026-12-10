@@ -12,8 +12,9 @@ DATA_DIR = BACKEND / "app" / "data"
 GOVERNANCA = Path(__file__).resolve().parents[2] / "docs" / "governanca"
 
 CARDS = [
+    GOVERNANCA / "censo_2022.md",
+    GOVERNANCA / "ovitrampas.md",
     GOVERNANCA / "idh_atlas_data_card.md",
-    GOVERNANCA / "populacao_proxy_data_card.md",
     GOVERNANCA / "bairros_lookup_data_card.md",
     DATA_DIR / "sinan_bairro_se_data_card.md",
     DATA_DIR / "chuva_estacoes_data_card.md",
@@ -37,7 +38,7 @@ def test_indice_aponta_para_todos_os_cards():
     indice = GOVERNANCA / "data-cards.md"
     assert indice.exists()
     texto = indice.read_text(encoding="utf-8")
-    for card in ["sinan", "chuva", "temperatura", "idh", "populacao", "bairros_lookup"]:
+    for card in ["sinan", "chuva", "temperatura", "censo_2022", "idh", "bairros_lookup", "ovitrampas"]:
         assert card in texto
 
 

@@ -84,7 +84,7 @@ posteriores seguem o mesmo caminho.
   o modelo de previsão atual usam contagem, que favorece bairros populosos; uma
   tela que mostre contagem não deve rotulá-la como incidência.
 - **Status:** população/densidade do Censo 2022 disponíveis por bairro e DS
-  (US08 — `app/services/censo.py`, [cartão de dados](data-cards/censo_2022.md));
+  (US08 — `app/services/censo.py`, [cartão de dados](governanca/censo_2022.md));
   o cálculo de incidência em si (casos ÷ população) ainda não está implementado
   em nenhum endpoint ou notebook.
 

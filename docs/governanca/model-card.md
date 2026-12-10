@@ -36,10 +36,10 @@ O XGBoost supera a persistência em MAE e Precisão@k em todos os horizontes.
 | Campo | Valor |
 |---|---|
 | `run_id` | US24 (experimento `pulso-glm-contagem`) |
-| AIC | 60.366,7 |
-| alpha (dispersão) | 3,687 |
+| AIC | 59.743,2 |
+| alpha (dispersão) | 3,492 |
 | Cobertura | 30.133/49.068 bairro-semanas (61%) · 27.319/40.320 casos (68%) |
-| Persistência | perde em 9/9 folds (MAE 1,341 vs 0,577) |
+| Persistência | perde em 9/9 folds (MAE 1,388 vs 0,577) |
 | Servida? | **não é servida** |
 
 A NB2 é o modelo **explicativo/nowcast** de uma semana: bate o Poisson em AIC,
@@ -58,7 +58,7 @@ não decisão clínica individual.
   distorcem a série.
 - **IDH 2010:** defasado.
 - **Chuva interpolada:** cobertura de chuva de 73,4% (falhas por estação).
-- **População proxy 2010** (US08 pendente).
+- **População do Censo 2022** (US08); densidade e incidência usam esse denominador.
 - **Ovitrampas, LST e intermitência ausentes** (US12/US11/US13).
 - **Semana de notificação**, não de início de sintomas.
 - **NB2 não supera a persistência** — é explicativa, não preditiva.

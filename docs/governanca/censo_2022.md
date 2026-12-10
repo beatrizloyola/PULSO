@@ -1,5 +1,11 @@
 # Cartão de dados — Censo Demográfico 2022 (população e densidade)
 
+## Resumo
+
+População residente e densidade por bairro e DS do Recife, do Censo 2022
+(IBGE). É o denominador oficial de incidência (casos / população × 100 000) e
+cobre os 94 bairros, somando 1.488.920 habitantes — igual ao total municipal.
+
 ## Finalidade e escopo
 
 Denominador populacional por bairro e DS (US08), usado para calcular
@@ -71,12 +77,10 @@ bairros e nos 8 DS.
   esta é a fonte populacional mais recente disponível — correta para dividir
   por incidência, mas revisões futuras do Censo (contagens, estimativas
   intercensitárias do IBGE) não são incorporadas automaticamente.
-- **Não propagado aos notebooks de análise:** `notebooks/_comum.py` e
-  `notebooks/analise_bairro.py` (SP-2/SP-4/SP-5, US21, US24) ainda usam a
-  população proxy de 2010 via UDH (US09), como documentado neles
-  ("`carregar_populacao_proxy()` ... quando a US08 chegar, troque apenas esta
-  função"). Trocar a fonte desses notebooks é follow-up do squad
-  Inteligência, fora do escopo desta ingestão.
+- **Propagado às análises:** `notebooks/analise_bairro.py` e
+  `notebooks/_comum.py` já leem `censo_2022_bairro.json`; as saídas de US15 a
+  US24 foram regeneradas com este denominador. O proxy 2010 das UDHs foi
+  removido.
 - **Não propagado ao `/risco/distritos`:** o pipeline de previsão
   (`forecast_serving`) ainda não usa população como offset; `Censo2022`
   permanece em `fontes_ausentes` nesse endpoint porque o *modelo* ainda não

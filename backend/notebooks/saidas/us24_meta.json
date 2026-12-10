@@ -1,8 +1,8 @@
 {
   "historia": "US24 — GLM binomial negativa com offset de população",
   "versao": "v1",
-  "gerado_em": "2026-12-08T14:05:14+00:00",
-  "git_sha": "158ed3c",
+  "gerado_em": "2026-12-10T03:20:49+00:00",
+  "git_sha": "b747f50",
   "especificacao": {
     "alvo": "casos notificados não descartados (US04)",
     "features": [
@@ -18,9 +18,9 @@
   },
   "dados": {
     "fonte_casos": "US04 SINAN 2016-2025",
-    "fonte_populacao": "proxy 2010 do Atlas/UDH (US09)",
-    "regra_populacao": "população da UDH dividida entre seus bairros",
-    "ano_populacao": 2010,
+    "fonte_populacao": "Censo 2022 (IBGE, US08)",
+    "regra_populacao": "população residente (v0001) agregada por bairro pelo IBGE",
+    "ano_populacao": 2022,
     "n_obs": 30133,
     "n_bairros": 94,
     "n_semanas": 504,
@@ -149,25 +149,21 @@
     ]
   },
   "resultados": {
-    "alpha": 3.6872426950078574,
-    "aic_nb2": 60366.71774324888,
-    "aic_poisson": 100538.51487910366,
-    "dispersao_pearson_poisson": 5.828927678653518,
-    "mae_medio_nb2": 1.3405553973910544,
+    "alpha": 3.491508415390424,
+    "aic_nb2": 59743.249853651985,
+    "aic_poisson": 98853.41564987527,
+    "dispersao_pearson_poisson": 5.924614195926698,
+    "mae_medio_nb2": 1.387910699072715,
     "mae_medio_persistencia": 0.5774951996825854,
-    "skill_medio_nb2": 3.0004171425745474
+    "skill_medio_nb2": 3.132998773224868
   },
   "mlflow": {
     "experimento": "pulso-glm-contagem",
     "experimento_id": "1",
-    "run_id": "9e21117ed84e41c198f17a95662fa029",
-    "run_name": "nb2-offset-30133obs-20261208T140514Z"
+    "run_id": "f2ff869587804fb783be1aed9a784e29",
+    "run_name": "nb2-offset-30133obs-20261210T032048Z"
   },
   "pendencias": [
-    {
-      "dependencia": "US08",
-      "impacto": "offset usa população proxy 2010; será recalculado"
-    },
     {
       "dependencia": "US19",
       "impacto": "seleção de variáveis pode revisar a especificação do SP-2"
@@ -183,7 +179,7 @@
   ],
   "limitacoes": [
     "Chuva/temperatura contemporâneas ao alvo: não é previsão multi-semana.",
-    "População proxy 2010; o offset e a escala dos coeficientes mudam com a US08.",
+    "População fixa do Censo 2022: não acompanha a variação entre 2016 e 2025.",
     "Casos US04 excluem notificações descartadas e não corrigem subnotificação.",
     "MAE em contagem bruta é dominada pelos bairros de maior volume.",
     "NB2 não modela inflação de zeros; o excesso de zeros fica em alpha.",

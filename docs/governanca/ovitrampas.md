@@ -1,5 +1,11 @@
 # Cartão de dados — Ovitrampas SMS/GEVACZ
 
+## Resumo
+
+Camada descritiva de ovitrampas (IPO, IDO e cobertura operacional) por
+bairro/ciclo e DS/ciclo, derivada das planilhas operacionais da SMS/GEVACZ.
+Não entra no modelo de previsão de dengue.
+
 ## Finalidade e escopo
 
 Camada descritiva de IPO, IDO e cobertura operacional por bairro/ciclo e DS/ciclo.
