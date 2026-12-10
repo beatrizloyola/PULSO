@@ -20,6 +20,7 @@ para as saídas em `backend/notebooks/saidas/`.
 | **US22** | Canal endêmico por bairro e DS | S1 | ✅ aprovado | [US22-canal-endemico.md](US22-canal-endemico.md) |
 | **US23** | Baselines (persistência, sazonal, canal endêmico) no mesmo esquema de validação | S2–S3 | ✅ concluído | [US23-baselines.md](US23-baselines.md) |
 | **US24** | GLM binomial negativa com offset de população (operacionaliza SP-2/SP-3) | S2–S3 | ✅ concluído (v1) | [US24-glm-binomial-negativa.md](US24-glm-binomial-negativa.md) |
+| **US25** | Evolução do PulsoForecaster (XGBoost): idh no lugar de hist, treino 2016–2025 | S2–S3 | ✅ concluído (divergência da US19 pendente de validação) | [US25-xgboost-novas-variaveis.md](US25-xgboost-novas-variaveis.md) |
 | **US35** | Data cards e model card | — | ✅ documentação | [`docs/governanca/`](../governanca/data-cards.md) |
 
 > **US20 não é um spike novo:** é a história que operacionaliza o SP-4, com 10
