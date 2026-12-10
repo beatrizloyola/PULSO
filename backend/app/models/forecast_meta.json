@@ -1,6 +1,6 @@
 {
-  "run_id": "e848e6a889b84ebb91193d73c11ca8e3",
-  "model_uri": "models:/m-fb4181d6ec3c4f38b9b8abf5bb88100d",
+  "run_id": "8945835c1e9a4954a5223e88decd931e",
+  "model_uri": "models:/m-f92417e7f5a44b9aabfe88fe24266f8f",
   "features": [
     "casos",
     "casos_lag1",
@@ -58,6 +58,8 @@
         "mae_persistencia": 1.4269,
         "precisao_k_xgb": 0.6548,
         "precisao_k_persistencia": 0.5935,
+        "recall_alto_risco_xgb": 0.8309,
+        "recall_alto_risco_persistencia": 0.6683,
         "n_treino_backtest": 35720,
         "n_teste": 2914
       },
@@ -66,6 +68,8 @@
         "mae_persistencia": 1.5298,
         "precisao_k_xgb": 0.6467,
         "precisao_k_persistencia": 0.59,
+        "recall_alto_risco_xgb": 0.766,
+        "recall_alto_risco_persistencia": 0.6267,
         "n_treino_backtest": 35626,
         "n_teste": 2820
       },
@@ -74,6 +78,8 @@
         "mae_persistencia": 1.5847,
         "precisao_k_xgb": 0.6207,
         "precisao_k_persistencia": 0.5241,
+        "recall_alto_risco_xgb": 0.7159,
+        "recall_alto_risco_persistencia": 0.6322,
         "n_treino_backtest": 35532,
         "n_teste": 2726
       },
@@ -82,6 +88,8 @@
         "mae_persistencia": 1.6383,
         "precisao_k_xgb": 0.6,
         "precisao_k_persistencia": 0.5357,
+        "recall_alto_risco_xgb": 0.6851,
+        "recall_alto_risco_persistencia": 0.6045,
         "n_treino_backtest": 35438,
         "n_teste": 2632
       }
