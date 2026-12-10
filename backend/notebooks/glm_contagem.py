@@ -6,8 +6,7 @@ Método herdado do SP-2 e do SP-3:
 - **features do SP-2:** ``chuva_lag2``, ``chuva_roll4``, ``temp_media``,
   ``sin_woy`` e ``cos_woy``, com as mesmas definições do painel de produção
   (``app/services/forecast_features.py``);
-- **offset:** ``log(população)``. A população é o proxy 2010 do Atlas enquanto
-  a US08 não chega;
+- **offset:** ``log(população)``, com a população do Censo 2022 (US08);
 - **validação:** rolling-origin **por temporada** (ano civil da SE): o modelo de
   cada fold treina só em temporadas anteriores e prevê a temporada seguinte;
 - **baselines:** persistência (última semana) e sazonal-ingênuo (mesma semana do
@@ -91,7 +90,7 @@ def carregar_painel_semanal(
     """Painel bairro × semana com casos, clima, população e features do SP-2.
 
     ``painel`` default vem de :func:`analise_bairro.montar_painel_semanal`, que
-    usa US04 + chuva por DS + temperatura + população proxy 2010. Passar o
+    usa US04 + chuva por DS + temperatura + população do Censo 2022. Passar o
     painel pronto permite testar a lógica sem tocar nos CSVs.
     """
     base = (

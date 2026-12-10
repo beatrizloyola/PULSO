@@ -103,7 +103,7 @@ def test_cli_gera_artefatos_sem_mlflow(tmp_path):
     assert meta["especificacao"]["offset"] == "log_populacao"
     assert meta["especificacao"]["features"] == glm_contagem.FEATURES
     assert meta["resultados"]["alpha"] > 0
-    assert "US08" in [p["dependencia"] for p in meta["pendencias"]]
+    assert meta["dados"]["ano_populacao"] == 2022
     assert set(meta["saidas"]) == arquivos
     assert [f["temporada"] for f in meta["validacao"]["folds"]] == [2025]
 

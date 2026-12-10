@@ -11,8 +11,7 @@ Método (SP-2 + SP-3):
 - **alvo:** casos notificados (US04, não descartados) por bairro × semana;
 - **especificação:** ``chuva_lag2``, ``chuva_roll4``, ``temp_media``,
   ``sin_woy`` e ``cos_woy`` (as mesmas do SP-2);
-- **offset:** ``log(população)``, com a população proxy 2010 enquanto a US08
-  não chega;
+- **offset:** ``log(população)``, com a população do Censo 2022 (US08);
 - **comparação:** Poisson × binomial negativa NB2 no painel modelável;
 - **validação:** rolling-origin por temporada (ano civil), treino só em
   temporadas anteriores, com baselines de persistência e sazonal-ingênuo;
@@ -51,6 +50,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 sys.path.insert(0, str(BACKEND_DIR / "notebooks"))
 
 import _comum  # noqa: E402
+import analise_bairro  # noqa: E402
 import glm_contagem  # noqa: E402
 
 SAIDA_PADRAO = _comum.SAIDAS_DIR
@@ -426,13 +426,13 @@ def _log_mlflow(
         mlflow.log_params({
             "alvo": "casos (US04, não descartados)",
             "features": ", ".join(glm_contagem.FEATURES),
-            "offset": "log(população proxy 2010)",
+            "offset": "log(população Censo 2022)",
             "familia": "NB2 (alpha estimado por MV)",
             "esquema_validacao": "rolling-origin por temporada",
             "purga": "treino só em semanas anteriores à temporada de teste",
             "baselines": ", ".join(glm_contagem.BASELINES),
             "fonte_casos": "US04 SINAN 2016-2025",
-            "fonte_populacao": "proxy 2010 (Atlas/UDH via US09); US08 pendente",
+            "fonte_populacao": analise_bairro.FONTE_POPULACAO,
             "n_obs": n_obs,
             "n_folds": int(folds["temporada"].nunique()),
         })
@@ -485,9 +485,9 @@ def _montar_meta(
         },
         "dados": {
             "fonte_casos": "US04 SINAN 2016-2025",
-            "fonte_populacao": "proxy 2010 do Atlas/UDH (US09)",
-            "regra_populacao": "população da UDH dividida entre seus bairros",
-            "ano_populacao": 2010,
+            "fonte_populacao": analise_bairro.FONTE_POPULACAO,
+            "regra_populacao": analise_bairro.REGRA_POPULACAO,
+            "ano_populacao": analise_bairro.ANO_POPULACAO,
             "n_obs": int(len(df)),
             "n_bairros": int(df["key"].nunique()),
             "n_semanas": int(df["semana"].nunique()),
@@ -515,10 +515,6 @@ def _montar_meta(
         "mlflow": mlflow_info,
         "pendencias": [
             {
-                "dependencia": "US08",
-                "impacto": "offset usa população proxy 2010; será recalculado",
-            },
-            {
                 "dependencia": "US19",
                 "impacto": "seleção de variáveis pode revisar a especificação do SP-2",
             },
@@ -533,7 +529,7 @@ def _montar_meta(
         ],
         "limitacoes": [
             "Chuva/temperatura contemporâneas ao alvo: não é previsão multi-semana.",
-            "População proxy 2010; o offset e a escala dos coeficientes mudam com a US08.",
+            "População fixa do Censo 2022: não acompanha a variação entre 2016 e 2025.",
             "Casos US04 excluem notificações descartadas e não corrigem subnotificação.",
             "MAE em contagem bruta é dominada pelos bairros de maior volume.",
             "NB2 não modela inflação de zeros; o excesso de zeros fica em alpha.",

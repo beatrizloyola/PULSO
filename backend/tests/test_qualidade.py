@@ -65,11 +65,11 @@ def test_sinan_nao_conta_zero_como_faltante():
     assert int(tabela["semanas_sem_notificacao"].sum()) > 0
 
 
-def test_populacao_proxy_nao_e_placeholder():
-    pop = analise_bairro.carregar_populacao_proxy()
+def test_populacao_vem_do_censo_e_nao_do_placeholder():
+    pop = analise_bairro.carregar_populacao()
 
     assert len(pop) == 94
-    assert pop["populacao"].sum() > 1_000_000  # 1.537.704, não 94 × 1
+    assert pop["populacao"].sum() == 1_488_920  # Censo 2022, não 94 × 1
     assert (pop["populacao"] > 1).all()
 
 
@@ -81,9 +81,11 @@ def test_tabela_cobre_8_ds_e_10_anos():
     assert set(temporais["ds"]) == {str(i) for i in range(1, 9)}
     assert set(temporais["ano"]) == set(range(2016, 2026))
 
-    # IDH/população/território usam o ano de referência 2010.
-    transversais = tabela[tabela["fonte"].isin(["idh", "populacao", "territorio"])]
+    # IDH e território usam 2010; a população, o ano do Censo.
+    transversais = tabela[tabela["fonte"].isin(["idh", "territorio"])]
     assert set(transversais["ano"]) == {qualidade.ANO_REFERENCIA}
+    populacao = tabela[tabela["fonte"] == "populacao"]
+    assert set(populacao["ano"]) == {analise_bairro.ANO_POPULACAO}
     assert set(transversais["ds"]) == {str(i) for i in range(1, 9)}
 
     # pct_faltantes está entre 0 e 100 em toda a tabela.

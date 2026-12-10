@@ -1,12 +1,12 @@
 """EDA semanal por Distrito Sanitário — US16.
 
 Séries de casos por DS (soma dos bairros), incidência por 100 mil (população
-proxy 2010), decomposição sazonal (STL) e comparação entre anos, com o critério
-de ano epidêmico do data card (total anual ≥ p75 da série 2016–2025).
+do Censo 2022), decomposição sazonal (STL) e comparação entre anos, com o
+critério de ano epidêmico do data card (total anual ≥ p75 da série 2016–2025).
 
 Fontes: casos da US04 (``analise_bairro.carregar_casos_semanais``) e população
-proxy 2010 (``carregar_populacao_proxy``). Casos ausentes viram zero (sem
-notificação); nunca ``_comum.carregar_populacao()``.
+do Censo 2022 (``analise_bairro.carregar_populacao``). Casos ausentes viram zero
+(sem notificação); nunca ``_comum.carregar_populacao()``.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def carregar_casos_ds() -> pd.DataFrame:
 
 
 def _populacao_ds() -> pd.Series:
-    pop = analise_bairro.carregar_populacao_proxy()[["key", "populacao"]]
+    pop = analise_bairro.carregar_populacao()[["key", "populacao"]]
     bairros = analise_bairro.carregar_bairros()[["key", "ds"]]
     return bairros.merge(pop, on="key", how="left").groupby("ds")["populacao"].sum()
 
@@ -143,17 +143,11 @@ def montar_meta(*, series: pd.DataFrame, anos: pd.DataFrame, saidas: list[str]) 
                 for a, g in series.groupby("ano")
             },
         },
-        "pendencias": [
-            {
-                "id": "US08",
-                "descricao": "População oficial (Censo 2022)",
-                "impacto": "incidência usa o proxy 2010; os valores mudam com a US08",
-            },
-        ],
+        "pendencias": [],
         "limitacoes": [
             "2016 é epidêmico (13.375 casos) e 2020 tem subnotificação/COVID; "
             "não usar como anos 'normais'.",
-            "População proxy 2010; incidência é preliminar.",
+            "População fixa do Censo 2022: não acompanha a variação entre 2016 e 2025.",
             "STL assume sazonalidade de 52 semanas fixa.",
         ],
         "bibliotecas": {
